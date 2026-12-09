@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f1ecf4;
+  --card: #fbf8fc;
+  --ink: #241a2c;
+  --muted: #6a5e72;
+  --line: #ddd3e2;
+  --henna: #9e4325;
+  --henna-ink: #ffffff;
+  --gold: #a8782f;
+  --skin: #e6d6df;
+  --ok: #2f6b4f;
+  --bad: #a3322a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17111c;
+    --card: #1f1726;
+    --ink: #efe7f2;
+    --muted: #a99bb2;
+    --line: #33283b;
+    --henna: #e07a52;
+    --henna-ink: #1a0f0a;
+    --gold: #d9ae5e;
+    --skin: #2c2133;
+    --ok: #7fc8a2;
+    --bad: #f08a80;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-henna: var(--henna);
+  --color-henna-ink: var(--henna-ink);
+  --color-gold: var(--gold);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-serif: "Young Serif", Georgia, serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Figtree Variable", system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--henna);
+  outline-offset: 3px;
+}
+
+.palm-line {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: draw-line 1.4s ease-out forwards;
+}
+
+.palm-label {
+  opacity: 0;
+  animation: show-label 0.5s ease-out forwards;
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes show-label {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palm-line,
+  .palm-label {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
