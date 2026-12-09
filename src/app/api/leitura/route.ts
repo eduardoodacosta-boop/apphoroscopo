@@ -50,7 +50,13 @@ export async function POST(request: Request) {
     return Response.json(preview);
   } catch (e) {
     const status = e instanceof Anthropic.APIError ? e.status : undefined;
+    const type =
+      e instanceof Anthropic.APIError ? (e.error as { error?: { type?: string } } | undefined)?.error?.type : undefined;
     console.error("leitura falhou", status, e instanceof Error ? e.message : e);
-    return Response.json({ error: "Não consegui fazer a leitura agora. Tente de novo em instantes." }, { status: 502 });
+    // code ajuda a diagnosticar (ex.: authentication_error) sem expor nada sensível.
+    return Response.json(
+      { error: "Não consegui fazer a leitura agora. Tente de novo em instantes.", code: type ?? status ?? "unknown" },
+      { status: 502 },
+    );
   }
 }
