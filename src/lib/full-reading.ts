@@ -1,0 +1,115 @@
+// Leitura completa: o produto pago. Prompt, formato e validação, sem dependência do servidor.
+import { RULES, type ReadingInput } from "./reading";
+
+export type FullSection = { heading: string; seen: string; reading: string[] };
+
+export type FullReading = {
+  title: string;
+  intro: string;
+  sections: FullSection[];
+  topicTitle: string;
+  topic: string[];
+  advice: string;
+};
+
+export type PreviewContext = { title: string; paragraphs: string[] };
+
+export const FULL_SYSTEM_PROMPT = `Você é a voz da Palma, um site brasileiro de leitura de mão (quiromancia) por foto.
+Escreva em português do Brasil, com calor e clareza, como uma quiromante experiente que conversa com a pessoa, sem jargão.
+
+Você vai escrever a LEITURA COMPLETA, que a pessoa comprou depois de ler uma prévia grátis.
+- Ela deve aprofundar a prévia, sem repetir as mesmas frases e sem contradizê-la.
+- Baseie cada parte no que dá para ver de fato na mão: comprimento, profundidade, curvatura, ramificações e cruzamentos das linhas; formato da palma e dos dedos; montes mais marcados. Se uma linha não estiver nítida, diga isso com naturalidade e interprete o que se vê.
+- Interprete pela tradição da quiromancia ocidental (classificação da mão em terra, ar, fogo e água; montes de Vênus, Júpiter, Saturno, Apolo, Mercúrio e Lua).
+- Trate a pessoa pelo primeiro nome duas ou três vezes ao longo do texto.
+- Dê valor real: observações específicas, reflexões que a pessoa possa usar na vida, sem frases genéricas que serviriam para qualquer mão.
+
+${RULES}
+
+Formato da resposta (JSON):
+- title: frase marcante sobre esta mão, até 10 palavras.
+- intro: 2 a 3 frases que resumem a personalidade que a mão mostra.
+- sections: exatamente 5 seções, nesta ordem: "Formato da mão", "Linha do coração", "Linha da cabeça", "Linha da vida", "Linha do destino".
+  - heading: o nome da seção.
+  - seen: uma frase curta descrevendo o que aparece na mão para essa parte.
+  - reading: 2 parágrafos de 3 a 4 frases cada.
+- topicTitle: título da seção sobre o tema escolhido (ex.: "O que sua mão diz sobre carreira").
+- topic: 3 parágrafos ligando tudo ao tema escolhido.
+- advice: um conselho final, prático e gentil, em 2 frases.`;
+
+export const FULL_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    intro: { type: "string" },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          heading: { type: "string" },
+          seen: { type: "string" },
+          reading: { type: "array", items: { type: "string" } },
+        },
+        required: ["heading", "seen", "reading"],
+        additionalProperties: false,
+      },
+    },
+    topicTitle: { type: "string" },
+    topic: { type: "array", items: { type: "string" } },
+    advice: { type: "string" },
+  },
+  required: ["title", "intro", "sections", "topicTitle", "topic", "advice"],
+  additionalProperties: false,
+} as const;
+
+export function fullUserText(input: ReadingInput, preview: PreviewContext) {
+  return [
+    `Nome: ${input.name}`,
+    `Mão fotografada: ${input.hand} (a mão dominante)`,
+    `Tema escolhido: ${input.topic}`,
+    "",
+    "Prévia já entregue:",
+    preview.title,
+    ...preview.paragraphs,
+  ].join("\n");
+}
+
+export function parsePreviewContext(v: unknown): PreviewContext | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  if (typeof r.title !== "string" || !Array.isArray(r.paragraphs)) return null;
+  const paragraphs = r.paragraphs.filter((p): p is string => typeof p === "string").slice(0, 4).map((p) => p.slice(0, 1200));
+  return { title: r.title.slice(0, 200), paragraphs };
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const strs = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+
+/** Confere o que o modelo devolveu antes de mandar para a pessoa. */
+export function toFullReading(raw: unknown): FullReading | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const sections = Array.isArray(r.sections)
+    ? r.sections
+        .map((s) => {
+          const o = (s ?? {}) as Record<string, unknown>;
+          return { heading: str(o.heading), seen: str(o.seen), reading: strs(o.reading) };
+        })
+        .filter((s) => s.heading && s.reading.length > 0)
+    : [];
+  const full: FullReading = {
+    title: str(r.title),
+    intro: str(r.intro),
+    sections,
+    topicTitle: str(r.topicTitle),
+    topic: strs(r.topic),
+    advice: str(r.advice),
+  };
+  if (!full.title || full.sections.length < 4 || full.topic.length === 0) return null;
+  return full;
+}
+
+// Enquanto o pagamento não existe, a leitura completa é liberada só com este código.
+// Trocar pela verificação do pagamento no Mercado Pago.
+export const TEST_ACCESS_CODE = "lua-cheia-27";

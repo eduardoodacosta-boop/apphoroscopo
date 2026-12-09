@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { checkPalmPhoto, preloadDetector, type CheckResult } from "@/lib/palm-check";
 import type { Preview } from "@/lib/reading";
+import type { FullReading } from "@/lib/full-reading";
+import { FullReadingView } from "./FullReadingView";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
@@ -12,6 +14,11 @@ type Reading =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "done"; data: Preview }
+  | { status: "error"; message: string };
+type Full =
+  | { status: "locked" }
+  | { status: "loading" }
+  | { status: "done"; data: FullReading }
   | { status: "error"; message: string };
 
 const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
@@ -68,6 +75,9 @@ export function ReadingFlow() {
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [reading, setReading] = useState<Reading>({ status: "idle" });
+  const [full, setFull] = useState<Full>({ status: "locked" });
+  const [showCode, setShowCode] = useState(false);
+  const [code, setCode] = useState("");
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -123,7 +133,35 @@ export function ReadingFlow() {
     }
   }
 
+  async function requestFull() {
+    if (!result?.dataUrl || reading.status !== "done") return;
+    setFull({ status: "loading" });
+    try {
+      const res = await fetch("/api/leitura-completa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: answers.name.trim(),
+          hand: answers.hand,
+          topic: answers.topic,
+          photo: result.dataUrl,
+          preview: { title: reading.data.title, paragraphs: reading.data.paragraphs },
+          access: code,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        setFull({ status: "error", message: data?.error ?? "Não consegui escrever a leitura agora. Tente de novo." });
+        return;
+      }
+      setFull({ status: "done", data: data as FullReading });
+    } catch {
+      setFull({ status: "error", message: "Sem conexão. Confira a internet e tente de novo." });
+    }
+  }
+
   function retakePhoto() {
+    setFull({ status: "locked" });
     setReading({ status: "idle" });
     setResult(null);
     setStep("foto");
@@ -301,11 +339,59 @@ export function ReadingFlow() {
                 <p className="mt-4 text-muted">
                   As quatro linhas, o formato da sua mão e o que elas dizem sobre {answers.topic?.toLowerCase()}.
                 </p>
-                <button type="button" className={`${primaryBtn} mt-5`} disabled>
-                  Ver leitura completa por R$ 14,90
-                </button>
-                <p className="mt-2 text-center text-sm text-muted">Protótipo: o pagamento entra na próxima etapa.</p>
+                {full.status !== "done" && (
+                  <>
+                    <button type="button" className={`${primaryBtn} mt-5`} disabled>
+                      Ver leitura completa por R$ 14,90
+                    </button>
+                    <p className="mt-2 text-center text-sm text-muted">Protótipo: o pagamento entra na próxima etapa.</p>
+                    {!showCode ? (
+                      <button
+                        type="button"
+                        className="mt-4 w-full text-center text-sm text-muted underline"
+                        onClick={() => setShowCode(true)}
+                      >
+                        Tenho um código de teste
+                      </button>
+                    ) : (
+                      <form
+                        className="mt-4 flex gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void requestFull();
+                        }}
+                      >
+                        <label htmlFor="codigo" className="sr-only">
+                          Código de teste
+                        </label>
+                        <input
+                          id="codigo"
+                          value={code}
+                          onChange={(e) => setCode(e.target.value)}
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          placeholder="Código de teste"
+                          className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-4 py-3 outline-none focus:border-henna"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!code.trim() || full.status === "loading"}
+                          className="rounded-xl bg-ink px-4 py-3 font-semibold text-paper disabled:opacity-40"
+                        >
+                          Liberar
+                        </button>
+                      </form>
+                    )}
+                    {full.status === "loading" && (
+                      <p className="mt-4 animate-pulse text-muted">
+                        Escrevendo a sua leitura completa. Leva cerca de meio minuto…
+                      </p>
+                    )}
+                    {full.status === "error" && <p className="mt-4 text-bad">{full.message}</p>}
+                  </>
+                )}
               </div>
+              {full.status === "done" && <FullReadingView reading={full.data} />}
             </>
           )}
         </section>
