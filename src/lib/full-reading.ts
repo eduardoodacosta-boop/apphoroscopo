@@ -63,11 +63,23 @@ export const FULL_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-export function fullUserText(input: ReadingInput, preview: PreviewContext) {
+export const SIGNS = [
+  "Áries", "Touro", "Gêmeos", "Câncer", "Leão", "Virgem",
+  "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes",
+] as const;
+
+export function parseSign(v: unknown): string | null {
+  return typeof v === "string" && (SIGNS as readonly string[]).includes(v) ? v : null;
+}
+
+export function fullUserText(input: ReadingInput, preview: PreviewContext, sign: string | null = null) {
   return [
     `Nome: ${input.name}`,
     `Mão fotografada: ${input.hand} (a mão dominante)`,
     `Tema escolhido: ${input.topic}`,
+    sign
+      ? `Signo solar informado: ${sign}. Na seção "Formato da mão", diga em uma ou duas frases se o elemento da mão combina com o elemento desse signo, e o que isso sugere.`
+      : "Signo: não informado.",
     "",
     "Prévia já entregue:",
     preview.title,

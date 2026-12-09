@@ -5,6 +5,7 @@ import { checkPalmPhoto, preloadDetector, type CheckResult } from "@/lib/palm-ch
 import type { Preview } from "@/lib/reading";
 import type { FullReading } from "@/lib/full-reading";
 import { FullReadingView } from "./FullReadingView";
+import { ReadingWait, type WaitStage } from "./ReadingWait";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
@@ -22,6 +23,24 @@ type Full =
   | { status: "error"; message: string };
 
 const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
+
+const PREVIEW_STAGES: WaitStage[] = [
+  { label: "Observando o formato da mão" },
+  { label: "Lendo a linha do coração", line: "coracao" },
+  { label: "Lendo a linha da cabeça", line: "cabeca" },
+  { label: "Lendo a linha da vida", line: "vida" },
+  { label: "Escrevendo a sua prévia" },
+];
+
+const fullStages = (topic: string | null): WaitStage[] => [
+  { label: "Medindo palma e dedos" },
+  { label: "Aprofundando a linha do coração", line: "coracao" },
+  { label: "Aprofundando a linha da cabeça", line: "cabeca" },
+  { label: "Aprofundando a linha da vida", line: "vida" },
+  { label: "Procurando a linha do destino", line: "destino" },
+  { label: `Relacionando tudo com ${topic?.toLowerCase() ?? "o seu tema"}` },
+  { label: "Escrevendo a sua leitura completa" },
+];
 const STORAGE_KEY = "palma-leitura";
 
 function save(data: object) {
@@ -147,6 +166,13 @@ export function ReadingFlow() {
           photo: result.dataUrl,
           preview: { title: reading.data.title, paragraphs: reading.data.paragraphs },
           access: code,
+          sign: (() => {
+            try {
+              return sessionStorage.getItem("palma-signo") ?? undefined;
+            } catch {
+              return undefined;
+            }
+          })(),
         }),
       });
       const data = await res.json().catch(() => null);
@@ -268,7 +294,7 @@ export function ReadingFlow() {
                   : `Lendo a sua mão, ${answers.name.trim()}…`}
           </h1>
 
-          {preview && (
+          {preview && reading.status !== "loading" && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={preview}
@@ -294,7 +320,7 @@ export function ReadingFlow() {
           )}
 
           {step === "resultado" && result?.ok && reading.status === "loading" && (
-            <p className="mt-5 animate-pulse text-muted">Observando as linhas do coração, da cabeça e da vida…</p>
+            <ReadingWait stages={PREVIEW_STAGES} stageMs={2200} />
           )}
 
           {step === "resultado" && result?.ok && reading.status === "error" && (
@@ -383,9 +409,10 @@ export function ReadingFlow() {
                       </form>
                     )}
                     {full.status === "loading" && (
-                      <p className="mt-4 animate-pulse text-muted">
-                        Escrevendo a sua leitura completa. Leva cerca de meio minuto…
-                      </p>
+                      <>
+                        <p className="mt-4 text-muted">A leitura completa leva cerca de meio minuto.</p>
+                        <ReadingWait stages={fullStages(answers.topic)} stageMs={4500} />
+                      </>
                     )}
                     {full.status === "error" && <p className="mt-4 text-bad">{full.message}</p>}
                   </>

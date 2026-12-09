@@ -5,6 +5,7 @@ import {
   TEST_ACCESS_CODE,
   fullUserText,
   parsePreviewContext,
+  parseSign,
   toFullReading,
 } from "@/lib/full-reading";
 import { parseInput } from "@/lib/reading";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     system: FULL_SYSTEM_PROMPT,
     schema: FULL_SCHEMA,
     photoDataUrl: parsed.value.photo,
-    text: fullUserText(parsed.value, preview),
+    text: fullUserText(parsed.value, preview, parseSign(body.sign)),
     maxTokens: 4000,
     label: "leitura-completa",
   });
