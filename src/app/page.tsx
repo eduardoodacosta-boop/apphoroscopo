@@ -102,11 +102,7 @@ function Check({ ok }: { ok: boolean }) {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pb-16">
-      <header className="py-5">
-        <span className="font-serif text-2xl">Palma</span>
-      </header>
-
-      <section className="grid items-center gap-6 pt-2 pb-14 md:grid-cols-[1.1fr_1fr] md:gap-10 md:pt-8">
+      <section className="grid items-center gap-6 pt-10 pb-14 md:grid-cols-[1.1fr_1fr] md:gap-10 md:pt-16">
         <div>
           <h1 className="font-serif text-[2.5rem] leading-[1.05] md:text-[3.6rem]">
             Nenhuma mão tem as mesmas linhas que a sua.
