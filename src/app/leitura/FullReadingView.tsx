@@ -2,13 +2,28 @@
 
 import { useState } from "react";
 import type { FullReading } from "@/lib/full-reading";
+import { PalmDiagram, type LineId } from "@/components/PalmDiagram";
+
+function lineFor(heading: string): LineId | undefined {
+  const h = heading.toLowerCase();
+  if (h.includes("coração")) return "coracao";
+  if (h.includes("cabeça")) return "cabeca";
+  if (h.includes("vida")) return "vida";
+  if (h.includes("destino")) return "destino";
+  return undefined;
+}
 
 function asText(r: FullReading) {
   return [
     r.title,
     "",
     r.intro,
-    ...r.sections.flatMap((s) => ["", s.heading.toUpperCase(), s.seen, ...s.reading]),
+    ...r.sections.flatMap((s) => [
+      "",
+      s.heading.toUpperCase(),
+      s.seen,
+      ...s.reading,
+    ]),
     "",
     r.topicTitle.toUpperCase(),
     ...r.topic,
@@ -33,23 +48,43 @@ export function FullReadingView({ reading }: { reading: FullReading }) {
   return (
     <article className="mt-8">
       <p className="text-sm text-muted">Sua leitura completa</p>
-      <h2 className="mt-1 font-serif text-3xl leading-tight">{reading.title}</h2>
+      <h2 className="mt-1 font-serif text-3xl leading-tight">
+        {reading.title}
+      </h2>
       <p className="mt-4 text-lg leading-relaxed">{reading.intro}</p>
 
-      {reading.sections.map((s) => (
-        <section key={s.heading} className="mt-10 border-t border-line pt-6">
-          <h3 className="font-serif text-2xl">{s.heading}</h3>
-          <p className="mt-2 text-sm text-gold">{s.seen}</p>
-          <div className="mt-3 space-y-3 text-lg leading-relaxed">
-            {s.reading.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        </section>
-      ))}
+      {reading.sections.map((s) => {
+        const line = lineFor(s.heading);
+        return (
+          <section key={s.heading} className="mt-10 border-t border-line pt-6">
+            <div className="flex items-center gap-4">
+              <PalmDiagram
+                active={line}
+                outline={!line}
+                className="w-20 flex-none md:w-24"
+              />
+              <div>
+                <h3 className="font-serif text-2xl">{s.heading}</h3>
+                <p className="mt-1 text-sm text-gold">{s.seen}</p>
+              </div>
+            </div>
+            <div className="mt-3 space-y-3 text-lg leading-relaxed">
+              {s.reading.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </section>
+        );
+      })}
 
       <section className="mt-10 border-t border-line pt-6">
         <h3 className="font-serif text-2xl">{reading.topicTitle}</h3>
+        <figure className="mt-4">
+          <PalmDiagram mounts className="mx-auto w-48" />
+          <figcaption className="mt-1 text-center text-sm text-muted">
+            Os montes da palma e os astros que dão nome a eles
+          </figcaption>
+        </figure>
         <div className="mt-3 space-y-3 text-lg leading-relaxed">
           {reading.topic.map((p) => (
             <p key={p}>{p}</p>
@@ -70,8 +105,9 @@ export function FullReadingView({ reading }: { reading: FullReading }) {
         {copied ? "Leitura copiada" : "Copiar a leitura"}
       </button>
       <p className="mt-6 text-sm text-muted">
-        Leitura de entretenimento e autoconhecimento, escrita por inteligência artificial a partir dos traços da sua mão.
-        Não substitui orientação médica, psicológica, jurídica ou financeira.
+        Leitura de entretenimento e autoconhecimento, escrita por inteligência
+        artificial a partir dos traços da sua mão. Não substitui orientação
+        médica, psicológica, jurídica ou financeira.
       </p>
     </article>
   );

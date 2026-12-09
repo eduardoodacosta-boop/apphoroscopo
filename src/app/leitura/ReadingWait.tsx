@@ -1,17 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PalmDiagram, type LineId } from "@/components/PalmDiagram";
 
 // Tela de espera enquanto a IA lê a mão: mão sendo "escaneada", etapas da leitura,
 // curiosidades de quiromancia e astrologia, e uma pergunta rápida sobre o signo.
-
-const LINES = {
-  coracao: "M238 236 C210 224 168 220 104 230",
-  cabeca: "M90 258 C132 254 180 266 224 290",
-  vida: "M96 244 C124 280 120 330 148 372",
-  destino: "M172 372 C170 322 166 290 160 238",
-} as const;
-type LineId = keyof typeof LINES;
 
 export type WaitStage = { label: string; line?: LineId };
 
@@ -56,44 +49,6 @@ function useTicker(count: number, ms: number, loop: boolean) {
   return i;
 }
 
-function ScanningPalm({ active }: { active?: LineId }) {
-  return (
-    <svg viewBox="0 0 320 420" className="mx-auto w-44" aria-hidden>
-      <defs>
-        <clipPath id="palm-clip">
-          <rect x="80" y="64" width="38" height="170" rx="19" />
-          <rect x="122" y="34" width="38" height="190" rx="19" />
-          <rect x="164" y="52" width="36" height="176" rx="18" />
-          <rect x="204" y="104" width="32" height="130" rx="16" />
-          <rect x="26" y="196" width="40" height="124" rx="20" transform="rotate(-38 46 258)" />
-          <path d="M72 206 C66 300 92 360 136 382 C164 396 204 390 228 366 C252 340 254 290 250 206 Z" />
-        </clipPath>
-        <linearGradient id="scan-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--gold)" stopOpacity="0" />
-          <stop offset="0.5" stopColor="var(--gold)" stopOpacity="0.45" />
-          <stop offset="1" stopColor="var(--gold)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <g clipPath="url(#palm-clip)">
-        <rect x="0" y="0" width="320" height="420" fill="var(--skin)" />
-        <rect x="0" y="0" width="320" height="60" fill="url(#scan-grad)" className="palm-scan" />
-      </g>
-      <g fill="none" strokeLinecap="round">
-        {(Object.keys(LINES) as LineId[]).map((id) => (
-          <path
-            key={id}
-            d={LINES[id]}
-            strokeWidth={id === active ? 6 : 4}
-            stroke={id === active ? "var(--henna)" : "var(--gold)"}
-            opacity={id === active ? 1 : 0.45}
-            className={id === active ? "palm-active" : undefined}
-          />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
 export function ReadingWait({ stages, stageMs }: { stages: WaitStage[]; stageMs: number }) {
   const stage = useTicker(stages.length, stageMs, false);
   const fact = useTicker(FACTS.length, 6000, true);
@@ -101,7 +56,7 @@ export function ReadingWait({ stages, stageMs }: { stages: WaitStage[]; stageMs:
 
   return (
     <div className="mt-6" aria-live="polite">
-      <ScanningPalm active={stages[stage]?.line} />
+      <PalmDiagram active={stages[stage]?.line} scanning className="mx-auto w-44" />
 
       <ol className="mx-auto mt-4 max-w-xs space-y-1.5">
         {stages.map((s, i) => (
