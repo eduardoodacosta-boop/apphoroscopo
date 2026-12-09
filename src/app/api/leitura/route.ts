@@ -63,8 +63,6 @@ export async function POST(request: Request) {
       {
         error: "Não consegui fazer a leitura agora. Tente de novo em instantes.",
         code: type ?? status ?? "unknown",
-        // TEMPORÁRIO: mensagem da API para diagnóstico; remover antes do lançamento.
-        detail: e instanceof Anthropic.APIError ? e.message.slice(0, 300) : undefined,
       },
       { status: 502 },
     );
