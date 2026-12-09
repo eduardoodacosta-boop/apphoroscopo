@@ -4,7 +4,7 @@ import "@fontsource/young-serif";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Palma: leitura de mão por foto",
+  title: "Um Sinal: leitura de mão por foto",
   description:
     "Tire uma foto da palma da mão e veja o que as linhas do coração, da cabeça, da vida e do destino dizem sobre você. Prévia grátis.",
 };

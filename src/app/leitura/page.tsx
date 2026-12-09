@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ReadingFlow } from "./ReadingFlow";
 
 export const metadata: Metadata = {
-  title: "Sua leitura de mão | Palma",
+  title: "Sua leitura de mão | Um Sinal",
 };
 
 export default function LeituraPage() {

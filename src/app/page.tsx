@@ -260,7 +260,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-line pt-6 text-sm text-muted">
-        Palma oferece conteúdo de entretenimento e autoconhecimento. As leituras são escritas por inteligência
+        Um Sinal oferece conteúdo de entretenimento e autoconhecimento. As leituras são escritas por inteligência
         artificial e não substituem orientação médica, psicológica, jurídica ou financeira.
       </footer>
     </main>

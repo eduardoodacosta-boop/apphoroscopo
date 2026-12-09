@@ -1,6 +1,6 @@
-# Palma
+# Um Sinal
 
-Site de leitura de mão por foto (protótipo).
+Leitura de mão por foto, e depois tarô e horóscopo (protótipo). "Todo mundo pede um sinal. Aqui você recebe."
 
 - `npm install` e `npm run dev` para rodar em http://localhost:3000
 - `/` landing page; `/leitura` perguntas, foto e validação da palma no navegador (MediaPipe Hands)
