@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { MODEL, PREVIEW_TOOL, SYSTEM_PROMPT, parseInput, toPreview, userText } from "@/lib/reading";
+import { MODEL, PREVIEW_SCHEMA, SYSTEM_PROMPT, parseInput, toPreview, userText } from "@/lib/reading";
 
 export const maxDuration = 60;
 
@@ -25,8 +25,7 @@ export async function POST(request: Request) {
       model: MODEL,
       max_tokens: 1200,
       system: SYSTEM_PROMPT,
-      tools: [PREVIEW_TOOL],
-      tool_choice: { type: "tool", name: PREVIEW_TOOL.name },
+      output_config: { format: { type: "json_schema", schema: PREVIEW_SCHEMA } },
       messages: [
         {
           role: "user",
@@ -41,8 +40,14 @@ export async function POST(request: Request) {
       ],
     });
 
-    const block = msg.content.find((c) => c.type === "tool_use");
-    const preview = block && block.type === "tool_use" ? toPreview(block.input) : null;
+    const text = msg.content.find((c) => c.type === "text");
+    let raw: unknown = null;
+    try {
+      raw = text && text.type === "text" ? JSON.parse(text.text) : null;
+    } catch {
+      raw = null;
+    }
+    const preview = toPreview(raw);
     if (!preview) {
       return Response.json({ error: "A leitura não saiu como devia. Tente de novo." }, { status: 502 });
     }

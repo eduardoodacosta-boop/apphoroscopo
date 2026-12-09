@@ -59,26 +59,23 @@ Regras que nunca quebram:
 - Nada de medo ou urgência para vender.
 - Não mencione que você é uma IA nem fale da imagem como "imagem" ou "foto enviada": fale da mão.
 
-Formato da prévia:
+Formato da resposta (JSON):
 - title: uma frase curta e marcante sobre a mão, até 8 palavras.
 - paragraphs: 3 parágrafos de 2 a 4 frases cada (1º: o que a mão mostra à primeira vista; 2º: a linha do coração ou da cabeça, conforme o tema; 3º: uma reflexão útil sobre o tema escolhido).
 - teaser: 3 itens curtos (até 10 palavras cada) do que a leitura completa aprofunda, específicos para esta mão e este tema.`;
 
-export const PREVIEW_TOOL = {
-  name: "entregar_previa",
-  description: "Entrega a prévia da leitura de mão, ou informa que a imagem não serve.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      isPalm: { type: "boolean", description: "true se a imagem mostra uma palma humana aberta e de frente" },
-      problem: { type: "string", description: "Se isPalm for false: como tirar uma foto melhor. Senão, vazio." },
-      title: { type: "string" },
-      paragraphs: { type: "array", items: { type: "string" } },
-      teaser: { type: "array", items: { type: "string" } },
-    },
-    required: ["isPalm", "problem", "title", "paragraphs", "teaser"],
+export const PREVIEW_SCHEMA = {
+  type: "object",
+  properties: {
+    isPalm: { type: "boolean", description: "true se a imagem mostra uma palma humana aberta e de frente" },
+    problem: { type: "string", description: "Se isPalm for false: como tirar uma foto melhor. Senão, vazio." },
+    title: { type: "string" },
+    paragraphs: { type: "array", items: { type: "string" } },
+    teaser: { type: "array", items: { type: "string" } },
   },
-};
+  required: ["isPalm", "problem", "title", "paragraphs", "teaser"],
+  additionalProperties: false,
+} as const;
 
 export function userText(input: ReadingInput) {
   return `Nome: ${input.name}\nMão fotografada: ${input.hand} (a mão dominante)\nTema escolhido: ${input.topic}`;
