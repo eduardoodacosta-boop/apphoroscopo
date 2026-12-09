@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PalmArt } from "@/components/PalmArt";
 
-const TRUST = ["Foto apagada depois da leitura", "Pagamento único, sem assinatura", "Reembolso em até 7 dias"];
+const TRUST = ["Sem cadastro", "Pronta em 1 minuto", "Foto apagada depois da leitura"];
 
 const EXAMPLE = [
   {
