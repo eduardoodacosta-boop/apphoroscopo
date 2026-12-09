@@ -6,6 +6,7 @@ import type { Preview } from "@/lib/reading";
 import type { FullReading } from "@/lib/full-reading";
 import { FullReadingView } from "./FullReadingView";
 import { ReadingWait, type WaitStage } from "./ReadingWait";
+import { PixCheckout, type PixOrder } from "./PixCheckout";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
@@ -42,6 +43,28 @@ const fullStages = (topic: string | null): WaitStage[] => [
   { label: "Escrevendo a sua leitura completa" },
 ];
 const STORAGE_KEY = "palma-leitura";
+const ORDER_KEY = "um-sinal-pedido";
+
+// Pedido de Pix em andamento, guardado só neste aparelho para a leitura abrir mesmo se a página recarregar
+// enquanto a pessoa paga no app do banco. Apagado assim que a leitura completa é entregue.
+type SavedOrder = { answers: Answers; photo: string; preview: Preview; order: PixOrder };
+
+function loadOrder(): SavedOrder | null {
+  try {
+    const raw = sessionStorage.getItem(ORDER_KEY);
+    return raw ? (JSON.parse(raw) as SavedOrder) : null;
+  } catch {
+    return null;
+  }
+}
+function storeOrder(v: SavedOrder | null) {
+  try {
+    if (v) sessionStorage.setItem(ORDER_KEY, JSON.stringify(v));
+    else sessionStorage.removeItem(ORDER_KEY);
+  } catch {
+    // sem armazenamento: o pagamento segue só nesta página
+  }
+}
 
 function save(data: object) {
   try {
@@ -97,6 +120,7 @@ export function ReadingFlow() {
   const [full, setFull] = useState<Full>({ status: "locked" });
   const [showCode, setShowCode] = useState(false);
   const [code, setCode] = useState("");
+  const [pendingOrder, setPendingOrder] = useState<PixOrder | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -108,6 +132,20 @@ export function ReadingFlow() {
   useEffect(() => {
     if (step === "foto") void preloadDetector();
   }, [step]);
+
+  // Retoma um Pix em andamento (por exemplo, se o celular recarregou a página durante o pagamento).
+  useEffect(() => {
+    const saved = loadOrder();
+    if (!saved) return;
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setAnswers(saved.answers);
+    setPreview(saved.photo);
+    setResult({ ok: true, problems: [], dataUrl: saved.photo, handChecked: true });
+    setReading({ status: "done", data: saved.preview });
+    setPendingOrder(saved.order);
+    setStep("resultado");
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -152,7 +190,7 @@ export function ReadingFlow() {
     }
   }
 
-  async function requestFull() {
+  async function requestFull(auth: { access?: string; orderId?: string }) {
     if (!result?.dataUrl || reading.status !== "done") return;
     setFull({ status: "loading" });
     try {
@@ -165,7 +203,7 @@ export function ReadingFlow() {
           topic: answers.topic,
           photo: result.dataUrl,
           preview: { title: reading.data.title, paragraphs: reading.data.paragraphs },
-          access: code,
+          ...auth,
           sign: (() => {
             try {
               return sessionStorage.getItem("palma-signo") ?? undefined;
@@ -181,12 +219,16 @@ export function ReadingFlow() {
         return;
       }
       setFull({ status: "done", data: data as FullReading });
+      storeOrder(null);
+      setPendingOrder(null);
     } catch {
       setFull({ status: "error", message: "Sem conexão. Confira a internet e tente de novo." });
     }
   }
 
   function retakePhoto() {
+    storeOrder(null);
+    setPendingOrder(null);
     setFull({ status: "locked" });
     setReading({ status: "idle" });
     setResult(null);
@@ -367,10 +409,31 @@ export function ReadingFlow() {
                 </p>
                 {full.status !== "done" && (
                   <>
-                    <button type="button" className={`${primaryBtn} mt-5`} disabled>
-                      Ver leitura completa por R$ 14,90
-                    </button>
-                    <p className="mt-2 text-center text-sm text-muted">Protótipo: o pagamento entra na próxima etapa.</p>
+                    {full.status === "locked" && result?.dataUrl && (
+                      <PixCheckout
+                        payload={{
+                          name: answers.name.trim(),
+                          hand: answers.hand,
+                          topic: answers.topic,
+                          photo: result.dataUrl,
+                        }}
+                        initialOrder={pendingOrder}
+                        onOrderCreated={(order) => {
+                          setPendingOrder(order);
+                          storeOrder({ answers, photo: result.dataUrl!, preview: reading.data, order });
+                        }}
+                        onPaid={(orderId) => void requestFull({ orderId })}
+                      />
+                    )}
+                    {full.status === "error" && pendingOrder && (
+                      <button
+                        type="button"
+                        className={`${primaryBtn} mt-4`}
+                        onClick={() => void requestFull({ orderId: pendingOrder.orderId })}
+                      >
+                        Tentar abrir a leitura de novo
+                      </button>
+                    )}
                     {!showCode ? (
                       <button
                         type="button"
@@ -384,7 +447,7 @@ export function ReadingFlow() {
                         className="mt-4 flex gap-2"
                         onSubmit={(e) => {
                           e.preventDefault();
-                          void requestFull();
+                          void requestFull({ access: code });
                         }}
                       >
                         <label htmlFor="codigo" className="sr-only">

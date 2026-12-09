@@ -8,6 +8,7 @@ import {
   parseSign,
   toFullReading,
 } from "@/lib/full-reading";
+import { getOrder, readingRef } from "@/lib/mercadopago";
 import { parseInput } from "@/lib/reading";
 
 export const maxDuration = 120;
@@ -25,12 +26,22 @@ export async function POST(request: Request) {
     return Response.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
-  // Provisório: até o pagamento existir, só libera com o código de teste.
-  const code = typeof body.access === "string" ? body.access.trim().toLowerCase() : "";
-  if (code !== TEST_ACCESS_CODE) return Response.json({ error: "Código inválido." }, { status: 403 });
-
   const parsed = parseInput(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
+
+  // Libera com um Pix pago e vinculado a esta mesma foto, ou (provisório) com o código de teste.
+  const code = typeof body.access === "string" ? body.access.trim().toLowerCase() : "";
+  const orderId = typeof body.orderId === "string" ? body.orderId : "";
+  if (orderId) {
+    if (!process.env.MP_ACCESS_TOKEN) return Response.json({ error: "Pagamento indisponível." }, { status: 503 });
+    const order = await getOrder(orderId);
+    if (order.state !== "pago") return Response.json({ error: "O pagamento ainda não foi confirmado." }, { status: 402 });
+    if (order.ref !== readingRef(parsed.value.photo, parsed.value.name, parsed.value.topic)) {
+      return Response.json({ error: "Este pagamento é de outra leitura." }, { status: 403 });
+    }
+  } else if (code !== TEST_ACCESS_CODE) {
+    return Response.json({ error: "Código inválido." }, { status: 403 });
+  }
   const preview = parsePreviewContext(body.preview);
   if (!preview) return Response.json({ error: "Falta a prévia." }, { status: 400 });
 
