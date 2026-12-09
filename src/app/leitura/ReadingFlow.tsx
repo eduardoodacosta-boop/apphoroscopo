@@ -2,11 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { checkPalmPhoto, preloadDetector, type CheckResult } from "@/lib/palm-check";
+import type { Preview } from "@/lib/reading";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
 type Answers = { name: string; hand: Hand | null; topic: Topic | null };
 type Step = "sobre" | "foto" | "conferindo" | "resultado";
+type Reading =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "done"; data: Preview }
+  | { status: "error"; message: string };
 
 const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
 const STORAGE_KEY = "palma-leitura";
@@ -61,6 +67,7 @@ export function ReadingFlow() {
   const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
+  const [reading, setReading] = useState<Reading>({ status: "idle" });
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -91,7 +98,35 @@ export function ReadingFlow() {
     const r = await checkPalmPhoto(file);
     setResult(r);
     setStep("resultado");
-    if (r.ok) save({ ...answers, name: answers.name.trim(), photo: r.dataUrl, handChecked: r.handChecked });
+    if (r.ok && r.dataUrl) {
+      save({ name: answers.name.trim(), hand: answers.hand, topic: answers.topic });
+      void requestReading(r.dataUrl);
+    }
+  }
+
+  async function requestReading(photo: string) {
+    setReading({ status: "loading" });
+    try {
+      const res = await fetch("/api/leitura", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: answers.name.trim(), hand: answers.hand, topic: answers.topic, photo }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        setReading({ status: "error", message: data?.error ?? "Não consegui fazer a leitura agora. Tente de novo." });
+        return;
+      }
+      setReading({ status: "done", data: data as Preview });
+    } catch {
+      setReading({ status: "error", message: "Sem conexão. Confira a internet e tente de novo." });
+    }
+  }
+
+  function retakePhoto() {
+    setReading({ status: "idle" });
+    setResult(null);
+    setStep("foto");
   }
 
   const handWord = answers.hand ? `mão ${answers.hand}` : "mão dominante";
@@ -188,14 +223,20 @@ export function ReadingFlow() {
           <h1 ref={heading} tabIndex={-1} className="mt-1 font-serif text-3xl outline-none" aria-live="polite">
             {step === "conferindo"
               ? "Conferindo a foto…"
-              : result?.ok
-                ? `Foto aprovada, ${answers.name.trim()}`
-                : "Essa foto não deu certo"}
+              : !result?.ok || (reading.status === "done" && !reading.data.isPalm)
+                ? "Essa foto não deu certo"
+                : reading.status === "done"
+                  ? reading.data.title
+                  : `Lendo a sua mão, ${answers.name.trim()}…`}
           </h1>
 
           {preview && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Sua foto" className="mt-5 max-h-80 w-full rounded-2xl border border-line object-contain" />
+            <img
+              src={preview}
+              alt="Sua foto"
+              className={`mt-5 w-full rounded-2xl border border-line object-contain ${reading.status === "done" ? "max-h-40" : "max-h-80"}`}
+            />
           )}
 
           {step === "resultado" && result && !result.ok && (
@@ -208,21 +249,64 @@ export function ReadingFlow() {
                   </li>
                 ))}
               </ul>
-              <button type="button" className={`${primaryBtn} mt-6`} onClick={() => setStep("foto")}>
+              <button type="button" className={`${primaryBtn} mt-6`} onClick={retakePhoto}>
                 Tentar outra foto
               </button>
             </>
           )}
 
-          {step === "resultado" && result?.ok && (
-            <div className="mt-5 rounded-2xl border border-line bg-card p-5">
-              <p className="text-ok">
-                {result.handChecked
-                  ? "A palma está nítida, bem iluminada e inteira na foto."
-                  : "A foto está nítida e bem iluminada."}
-              </p>
-              <p className="mt-3 text-muted">Protótipo: a prévia da leitura entra aqui na próxima etapa.</p>
-            </div>
+          {step === "resultado" && result?.ok && reading.status === "loading" && (
+            <p className="mt-5 animate-pulse text-muted">Observando as linhas do coração, da cabeça e da vida…</p>
+          )}
+
+          {step === "resultado" && result?.ok && reading.status === "error" && (
+            <>
+              <p className="mt-5 text-bad">{reading.message}</p>
+              <button
+                type="button"
+                className={`${primaryBtn} mt-6`}
+                onClick={() => result.dataUrl && void requestReading(result.dataUrl)}
+              >
+                Tentar de novo
+              </button>
+            </>
+          )}
+
+          {step === "resultado" && reading.status === "done" && !reading.data.isPalm && (
+            <>
+              <p className="mt-5 text-bad">{reading.data.problem}</p>
+              <button type="button" className={`${primaryBtn} mt-6`} onClick={retakePhoto}>
+                Tentar outra foto
+              </button>
+            </>
+          )}
+
+          {step === "resultado" && reading.status === "done" && reading.data.isPalm && (
+            <>
+              <div className="mt-6 space-y-4 text-lg leading-relaxed">
+                {reading.data.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <div className="mt-8 rounded-2xl border border-line bg-card p-5">
+                <p className="font-serif text-xl">Na leitura completa</p>
+                <ul className="mt-3 space-y-2">
+                  {reading.data.teaser.map((t) => (
+                    <li key={t} className="flex gap-2">
+                      <span aria-hidden className="text-gold">✦</span>
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-muted">
+                  As quatro linhas, o formato da sua mão e o que elas dizem sobre {answers.topic?.toLowerCase()}.
+                </p>
+                <button type="button" className={`${primaryBtn} mt-5`} disabled>
+                  Ver leitura completa por R$ 14,90
+                </button>
+                <p className="mt-2 text-center text-sm text-muted">Protótipo: o pagamento entra na próxima etapa.</p>
+              </div>
+            </>
           )}
         </section>
       )}
