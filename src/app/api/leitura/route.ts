@@ -55,7 +55,12 @@ export async function POST(request: Request) {
     console.error("leitura falhou", status, e instanceof Error ? e.message : e);
     // code ajuda a diagnosticar (ex.: authentication_error) sem expor nada sensível.
     return Response.json(
-      { error: "Não consegui fazer a leitura agora. Tente de novo em instantes.", code: type ?? status ?? "unknown" },
+      {
+        error: "Não consegui fazer a leitura agora. Tente de novo em instantes.",
+        code: type ?? status ?? "unknown",
+        // TEMPORÁRIO: mensagem da API para diagnóstico; remover antes do lançamento.
+        detail: e instanceof Anthropic.APIError ? e.message.slice(0, 300) : undefined,
+      },
       { status: 502 },
     );
   }
