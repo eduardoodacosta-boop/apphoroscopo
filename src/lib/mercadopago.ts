@@ -20,7 +20,7 @@ export function readingRef(photo: string, name: string, topic: string) {
 }
 
 function token() {
-  return process.env.MP_ACCESS_TOKEN;
+  return process.env.MP_ACCESS_TOKEN?.trim();
 }
 
 export function paymentsEnabled() {
