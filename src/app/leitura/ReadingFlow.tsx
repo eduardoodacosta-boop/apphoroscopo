@@ -13,6 +13,8 @@ import { ReadingWait, type WaitStage } from "./ReadingWait";
 import { MappedPalm } from "./MappedPalm";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
+import { AfterPayQuestion } from "./AfterPayQuestion";
+import { getSign, setSign, type Moment, type SignName } from "@/lib/sign";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
@@ -49,6 +51,8 @@ const fullStages = (topic: string | null): WaitStage[] => [
   { label: "Escrevendo a sua leitura completa" },
 ];
 const STORAGE_KEY = "palma-leitura";
+// A prévia não aparece antes disso: a leitura precisa de tempo para ter peso.
+const PREVIEW_MIN_MS = 16000;
 // Pedido de Pix em andamento: ver src/lib/pending-order.ts.
 type SavedOrder = {
   answers: Answers;
@@ -57,6 +61,7 @@ type SavedOrder = {
   landmarks?: CheckResult["landmarks"];
   preview: Preview;
   order: PixOrder;
+  sign?: SignName | null;
 };
 const loadOrder = () => {
   const v = loadPending<SavedOrder>();
@@ -128,6 +133,7 @@ export function ReadingFlow() {
   const [reading, setReading] = useState<Reading>({ status: "idle" });
   const [full, setFull] = useState<Full>({ status: "locked" });
   const [pendingOrder, setPendingOrder] = useState<PixOrder | null>(null);
+  const [paidOrder, setPaidOrder] = useState<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -157,6 +163,7 @@ export function ReadingFlow() {
     });
     setReading({ status: "done", data: saved.preview });
     setPendingOrder(saved.order);
+    if (saved.sign && !getSign()) setSign(saved.sign);
     setStep("resultado");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -192,6 +199,8 @@ export function ReadingFlow() {
 
   async function requestReading(photo: string) {
     setReading({ status: "loading" });
+    const started = Date.now();
+    const hold = () => new Promise((r) => setTimeout(r, Math.max(0, PREVIEW_MIN_MS - (Date.now() - started))));
     try {
       const res = await fetch("/api/leitura", {
         method: "POST",
@@ -212,6 +221,8 @@ export function ReadingFlow() {
         });
         return;
       }
+      // Recusa de foto aparece logo; a prévia de verdade respeita o tempo mínimo da leitura.
+      if ((data as Preview).isPalm) await hold();
       setReading({ status: "done", data: data as Preview });
     } catch {
       setReading({
@@ -221,7 +232,7 @@ export function ReadingFlow() {
     }
   }
 
-  async function requestFull(auth: { orderId: string }) {
+  async function requestFull(auth: { orderId: string }, extra: { moment?: Moment } = {}) {
     if (!result?.dataUrl || reading.status !== "done") return;
     setFull({ status: "loading" });
     try {
@@ -239,13 +250,8 @@ export function ReadingFlow() {
             locked: reading.data.locked,
           },
           ...auth,
-          sign: (() => {
-            try {
-              return sessionStorage.getItem("palma-signo") ?? undefined;
-            } catch {
-              return undefined;
-            }
-          })(),
+          sign: getSign() ?? undefined,
+          moment: extra.moment,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -468,7 +474,22 @@ export function ReadingFlow() {
           {step === "resultado" &&
             result?.ok &&
             reading.status === "loading" && (
-              <ReadingWait stages={PREVIEW_STAGES} stageMs={2200} />
+              <ReadingWait
+                stages={PREVIEW_STAGES}
+                stageMs={PREVIEW_MIN_MS / PREVIEW_STAGES.length}
+                askSign
+                visual={(line) =>
+                  result.dataUrl && (
+                    <MappedPalm
+                      mode="scan"
+                      photo={result.dataUrl}
+                      size={result.size}
+                      landmarks={result.landmarks}
+                      activeLine={line}
+                    />
+                  )
+                }
+              />
             )}
 
           {step === "resultado" && result?.ok && reading.status === "error" && (
@@ -513,12 +534,18 @@ export function ReadingFlow() {
                   />
                 )}
 
-                <p className="mt-6 text-lg leading-relaxed">
+                <p
+                  className="reveal-in mt-6 text-lg leading-relaxed"
+                  style={{ animationDelay: "3.6s" }}
+                >
                   {reading.data.hook}
                 </p>
 
                 {full.status !== "done" && reading.data.cliffhanger && (
-                  <div className="relative mt-4">
+                  <div
+                    className="reveal-in relative mt-4"
+                    style={{ animationDelay: "4.6s" }}
+                  >
                     <p className="text-lg leading-relaxed">
                       {reading.data.cliffhanger}
                     </p>
@@ -531,7 +558,10 @@ export function ReadingFlow() {
                   </div>
                 )}
 
-                <div className="mt-8 rounded-2xl border border-line bg-card p-5">
+                <div
+                  className="reveal-in mt-8 rounded-2xl border border-line bg-card p-5"
+                  style={{ animationDelay: "5.4s" }}
+                >
                   <p className="font-serif text-xl">
                     Encontramos {reading.data.signsTotal} sinais na sua mão
                   </p>
@@ -566,7 +596,18 @@ export function ReadingFlow() {
                   </p>
                   {full.status !== "done" && (
                     <>
-                      {full.status === "locked" && result?.dataUrl && (
+                      {full.status === "locked" && paidOrder && (
+                        <AfterPayQuestion
+                          name={answers.name.trim()}
+                          knownSign={getSign()}
+                          onAnswer={({ moment }) => {
+                            const id = paidOrder;
+                            setPaidOrder(null);
+                            void requestFull({ orderId: id }, { moment });
+                          }}
+                        />
+                      )}
+                      {full.status === "locked" && !paidOrder && result?.dataUrl && (
                         <PixCheckout
                           payload={{
                             name: answers.name.trim(),
@@ -584,9 +625,10 @@ export function ReadingFlow() {
                               landmarks: result.landmarks,
                               preview: reading.data,
                               order,
+                              sign: getSign(),
                             });
                           }}
-                          onPaid={(orderId) => void requestFull({ orderId })}
+                          onPaid={(orderId) => setPaidOrder(orderId)}
                         />
                       )}
                       {full.status === "error" && pendingOrder && (
@@ -608,6 +650,17 @@ export function ReadingFlow() {
                           <ReadingWait
                             stages={fullStages(answers.topic)}
                             stageMs={4500}
+                            visual={(line) =>
+                              result?.dataUrl && (
+                                <MappedPalm
+                                  mode="scan"
+                                  photo={result.dataUrl}
+                                  size={result.size}
+                                  landmarks={result.landmarks}
+                                  activeLine={line}
+                                />
+                              )
+                            }
                           />
                         </>
                       )}

@@ -3,6 +3,7 @@ import {
   FULL_SCHEMA,
   FULL_SYSTEM_PROMPT,
   fullUserText,
+  parseMoment,
   parsePreviewContext,
   parseSign,
   toFullReading,
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
     system: FULL_SYSTEM_PROMPT,
     schema: FULL_SCHEMA,
     photoDataUrl: parsed.value.photo,
-    text: fullUserText(parsed.value, preview, parseSign(body.sign)),
+    text: fullUserText(parsed.value, preview, parseSign(body.sign), parseMoment(body.moment)),
     maxTokens: 6000,
     label: "leitura-completa",
   });

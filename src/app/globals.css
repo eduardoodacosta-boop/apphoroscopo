@@ -83,16 +83,72 @@ body {
   }
 }
 
-.palm-map-line {
+/* Mapa da mão na foto da pessoa (MappedPalm) */
+.palm-photo-scan {
+  filter: grayscale(0.75) brightness(0.42) contrast(1.1);
+  animation: photo-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes photo-breathe {
+  to {
+    filter: grayscale(0.6) brightness(0.55) contrast(1.1);
+  }
+}
+.palm-star {
+  opacity: 0.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.9s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+.palm-sweep {
+  animation: sweep 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--sweep));
+  }
+}
+.palm-trace {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: map-draw 1.2s ease-out forwards;
+  animation: trace 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
-
-@keyframes map-draw {
+.palm-trace-dots {
+  opacity: 0;
+  animation: fade-in-plain 1.2s ease-out 0.4s forwards;
+}
+@keyframes trace {
   to {
     stroke-dashoffset: 0;
   }
+}
+@keyframes fade-in-plain {
+  to {
+    opacity: 0.9;
+  }
+}
+.palm-breathe {
+  animation: breathe 3.6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.78;
+  }
+}
+.reveal-in {
+  opacity: 0;
+  animation: fade-in 0.9s ease-out forwards;
 }
 
 .blur-lines {
@@ -142,9 +198,20 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .palm-map-line {
+  .palm-trace {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .palm-star,
+  .palm-sweep,
+  .palm-photo-scan,
+  .palm-breathe {
+    animation: none;
+  }
+  .palm-trace-dots,
+  .reveal-in {
+    animation: none;
+    opacity: 1;
   }
   .palm-scan,
   .palm-active,

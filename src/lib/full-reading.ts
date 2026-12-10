@@ -89,7 +89,18 @@ export function parseSign(v: unknown): string | null {
   return typeof v === "string" && (SIGNS as readonly string[]).includes(v) ? v : null;
 }
 
-export function fullUserText(input: ReadingInput, preview: PreviewContext, sign: string | null = null) {
+const MOMENT_OPTIONS = ["Começando algo novo", "Encerrando um ciclo", "Em dúvida entre dois caminhos", "Esperando um sinal"];
+
+export function parseMoment(v: unknown): string | null {
+  return typeof v === "string" && MOMENT_OPTIONS.includes(v) ? v : null;
+}
+
+export function fullUserText(
+  input: ReadingInput,
+  preview: PreviewContext,
+  sign: string | null = null,
+  moment: string | null = null,
+) {
   return [
     `Nome: ${input.name}`,
     `Mão fotografada: ${input.hand} (a mão dominante)`,
@@ -97,6 +108,9 @@ export function fullUserText(input: ReadingInput, preview: PreviewContext, sign:
     sign
       ? `Signo solar informado: ${sign}. Na seção "Formato da mão", diga em uma ou duas frases se o elemento da mão combina com o elemento desse signo, e o que isso sugere.`
       : "Signo: não informado.",
+    moment
+      ? `Momento que a pessoa diz estar vivendo: "${moment}". Leve isso em conta na seção do tema e no conselho final, ligando ao que a mão mostra.`
+      : "Momento atual: não informado.",
     "",
     "Prévia já entregue:",
     preview.title,
