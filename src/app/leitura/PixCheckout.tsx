@@ -155,6 +155,10 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
         <li>2. No app do banco, escolha Pix Copia e Cola e cole.</li>
         <li>3. Volte para esta página: a leitura abre sozinha.</li>
       </ol>
+      <p className="mt-3 rounded-xl border border-line bg-paper px-4 py-3 text-sm text-muted">
+        No app do banco, o recebedor aparece com o nome oficial da empresa responsável pela Um Sinal, CNPJ{" "}
+        <span className="whitespace-nowrap">70.538.690/0001-12</span>.
+      </p>
       <button type="button" className={`${btn} mt-4`} onClick={() => copyCode(order.qrCode)}>
         {copied ? "Código copiado" : "Copiar código Pix"}
       </button>
