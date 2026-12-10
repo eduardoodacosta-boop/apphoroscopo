@@ -284,7 +284,10 @@ export function ReadingFlow() {
               className="mt-1 h-5 w-5 flex-none accent-[var(--henna)]"
             />
             <span>
-              Autorizo o uso desta foto só para gerar a minha leitura. Ela é apagada logo depois.
+              Autorizo o uso desta foto só para gerar a minha leitura. Ela é apagada logo depois.{" "}
+              <a href="/privacidade" target="_blank" className="underline">
+                Política de privacidade
+              </a>
             </span>
           </label>
 

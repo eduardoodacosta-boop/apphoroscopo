@@ -264,6 +264,18 @@ export default function Home() {
       <footer className="border-t border-line pt-6 text-sm text-muted">
         Um Sinal oferece conteúdo de entretenimento e autoconhecimento. As leituras são escritas por inteligência
         artificial e não substituem orientação médica, psicológica, jurídica ou financeira.
+        <nav className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+          <Link href="/termos" className="underline">
+            Termos de uso
+          </Link>
+          <Link href="/privacidade" className="underline">
+            Política de privacidade
+          </Link>
+          <a href="mailto:umsinal.app@gmail.com" className="underline">
+            Contato
+          </a>
+          <span>CNPJ 70.538.690/0001-12</span>
+        </nav>
       </footer>
     </main>
   );
