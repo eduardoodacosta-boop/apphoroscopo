@@ -1,59 +1,48 @@
 "use client";
 
-import { MOMENTS, SIGNS, setSign, type Moment, type SignName } from "@/lib/sign";
+import { useState } from "react";
 
-// Logo depois do Pix, uma pergunta para personalizar a leitura completa.
-// Se a pessoa já disse o signo na prévia, a pergunta é outra: o momento que ela vive.
+// Logo depois do Pix: a pessoa escreve a pergunta que quer que a mão responda.
+// A leitura completa responde essa pergunta num bloco próprio.
 
-export function AfterPayQuestion({
-  name,
-  knownSign,
-  onAnswer,
-}: {
-  name: string;
-  knownSign: SignName | null;
-  onAnswer: (a: { sign?: SignName; moment?: Moment }) => void;
-}) {
-  const opt =
-    "rounded-xl border border-line px-3 py-3 text-left transition hover:border-henna focus-visible:border-henna";
+const EXAMPLES = [
+  "Estou no caminho certo na minha carreira?",
+  "O que preciso entender sobre o amor agora?",
+  "Devo seguir com a mudança que estou planejando?",
+];
+
+export function AfterPayQuestion({ name, onAnswer }: { name: string; onAnswer: (q?: string) => void }) {
+  const [q, setQ] = useState("");
   return (
     <div className="fact-in mt-5">
       <p className="text-sm font-semibold text-ok">✓ Pagamento confirmado</p>
-      {knownSign ? (
-        <>
-          <p className="mt-3 font-serif text-xl">{name}, uma última pergunta antes de abrir a sua mão:</p>
-          <p className="mt-1 text-muted">Como você descreveria o momento que está vivendo?</p>
-          <div className="mt-4 grid gap-2">
-            {MOMENTS.map((m) => (
-              <button key={m} type="button" className={opt} onClick={() => onAnswer({ moment: m })}>
-                {m}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="mt-3 font-serif text-xl">{name}, antes de abrir a sua mão: qual é o seu signo?</p>
-          <p className="mt-1 text-muted">A leitura vai comparar o elemento da sua mão com o do seu signo.</p>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {SIGNS.map((s) => (
-              <button
-                key={s.n}
-                type="button"
-                className={`${opt} text-center text-sm`}
-                onClick={() => {
-                  setSign(s.n);
-                  onAnswer({ sign: s.n });
-                }}
-              >
-                {s.n}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      <button type="button" className="mt-4 w-full text-center text-sm text-muted underline" onClick={() => onAnswer({})}>
-        Pular e abrir a leitura
+      <p className="mt-3 font-serif text-xl">{name}, que pergunta você quer que a sua mão responda?</p>
+      <p className="mt-1 text-muted">Escreva do seu jeito. A leitura completa responde a ela em um trecho só seu.</p>
+      <textarea
+        value={q}
+        maxLength={160}
+        rows={3}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={EXAMPLES[0]}
+        className="mt-4 w-full resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-lg outline-none focus:border-henna"
+      />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {EXAMPLES.slice(1).map((e) => (
+          <button key={e} type="button" onClick={() => setQ(e)} className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-henna">
+            {e}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={q.trim().length < 3}
+        onClick={() => onAnswer(q.trim())}
+        className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Abrir a minha leitura
+      </button>
+      <button type="button" className="mt-3 w-full text-center text-sm text-muted underline" onClick={() => onAnswer()}>
+        Pular e abrir sem pergunta
       </button>
     </div>
   );

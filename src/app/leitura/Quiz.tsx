@@ -1,0 +1,250 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { setSign, MOMENTS, type SignName } from "@/lib/sign";
+import { signFromDate, SIGN_GLYPH, elementOf } from "@/lib/zodiac";
+
+// Questionário antes da foto: uma pergunta por tela, um toque por resposta.
+// Cada resposta volta na leitura. A data de nascimento só serve para calcular o signo e não sai do aparelho.
+
+export type Hand = "direita" | "esquerda";
+export type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
+export type Relationship = "Solteiro(a)" | "Num relacionamento" | "É complicado" | "Prefiro não dizer";
+export type QuizAnswers = {
+  name: string;
+  hand: Hand | null;
+  topic: Topic | null;
+  sign: SignName | null;
+  relationship: Relationship | null;
+  moment: (typeof MOMENTS)[number] | null;
+};
+
+const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
+const RELATIONSHIPS: Relationship[] = ["Solteiro(a)", "Num relacionamento", "É complicado", "Prefiro não dizer"];
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const FOCUS: Record<Topic, string> = {
+  Amor: "a sua linha do coração e o monte de Vênus",
+  Carreira: "a sua linha do destino e o monte de Júpiter",
+  Autoconhecimento: "a sua linha da cabeça e o monte da Lua",
+  Família: "a sua linha da vida e o monte de Vênus",
+};
+const MOMENT_PHRASE: Record<(typeof MOMENTS)[number], string> = {
+  "Começando algo novo": "esse começo",
+  "Encerrando um ciclo": "esse fim de ciclo",
+  "Em dúvida entre dois caminhos": "os dois caminhos à sua frente",
+  "Esperando um sinal": "o sinal que você espera",
+};
+const TOTAL = 6;
+
+const optionCls = (on: boolean) =>
+  `w-full rounded-2xl border px-5 py-4 text-left text-lg transition ${
+    on ? "border-henna bg-card font-semibold" : "border-line bg-card/60 hover:border-muted"
+  }`;
+const primaryBtn =
+  "inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
+
+export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: QuizAnswers) => void }) {
+  const [a, setA] = useState<QuizAnswers>(initial);
+  const [i, setI] = useState(0);
+  const [day, setDay] = useState("");
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = a.name.trim().split(" ")[0] || "";
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, [i]);
+
+  const next = () => setI((v) => v + 1);
+  const choose = <K extends keyof QuizAnswers>(k: K, v: QuizAnswers[K]) => {
+    setA((x) => ({ ...x, [k]: v }));
+    setTimeout(next, 260);
+  };
+
+  const dateSign = day && month ? signFromDate(Number(month), Number(day)) : null;
+  const years = Array.from({ length: 90 }, (_, k) => new Date().getFullYear() - 13 - k);
+
+  const H = (children: React.ReactNode) => (
+    <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl leading-tight outline-none">
+      {children}
+    </h1>
+  );
+
+  return (
+    <div>
+      {i < TOTAL && (
+        <div className="mb-6 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setI((v) => Math.max(0, v - 1))}
+            className={`text-muted ${i === 0 ? "invisible" : ""}`}
+            aria-label="Voltar"
+          >
+            ←
+          </button>
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+            <div className="h-full rounded-full bg-henna transition-all duration-500" style={{ width: `${((i + 1) / (TOTAL + 1)) * 100}%` }} />
+          </div>
+          <span className="text-sm text-muted">
+            {i + 1}/{TOTAL}
+          </span>
+        </div>
+      )}
+
+      <div key={i} className="fact-in">
+        {i === 0 && (
+          <section>
+            {H(<>Para começar, como você se chama?</>)}
+            <p className="mt-2 text-muted">Só o primeiro nome. É assim que a leitura vai falar com você.</p>
+            <input
+              id="nome"
+              autoComplete="given-name"
+              value={a.name}
+              maxLength={40}
+              onChange={(e) => setA({ ...a, name: e.target.value })}
+              onKeyDown={(e) => e.key === "Enter" && a.name.trim() && next()}
+              className="mt-6 w-full rounded-2xl border border-line bg-card px-5 py-4 text-lg outline-none focus:border-henna"
+            />
+            <button type="button" className={`${primaryBtn} mt-6`} disabled={!a.name.trim()} onClick={next}>
+              Continuar
+            </button>
+          </section>
+        )}
+
+        {i === 1 && (
+          <section>
+            {H(<>{first}, quando você nasceu?</>)}
+            <p className="mt-2 text-muted">Para cruzar a sua mão com o seu signo. A data não sai do seu celular.</p>
+            <div className="mt-6 grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+              <select aria-label="Dia" value={day} onChange={(e) => setDay(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
+                <option value="">Dia</option>
+                {Array.from({ length: 31 }, (_, k) => k + 1).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Mês" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
+                <option value="">Mês</option>
+                {MONTHS.map((m, k) => (
+                  <option key={m} value={k + 1}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Ano" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
+                <option value="">Ano</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {dateSign && (
+              <div key={dateSign} className="fact-in mt-6 flex items-center gap-4 rounded-2xl border border-gold/50 bg-card p-5">
+                <span aria-hidden className="text-5xl leading-none text-gold">
+                  {SIGN_GLYPH[dateSign]}
+                </span>
+                <div>
+                  <p className="font-serif text-2xl">{dateSign}</p>
+                  <p className="text-muted">Signo de {elementOf(dateSign)}. Vamos ver se a sua mão concorda.</p>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              className={`${primaryBtn} mt-6`}
+              disabled={!dateSign || !year}
+              onClick={() => {
+                setSign(dateSign!);
+                setA({ ...a, sign: dateSign });
+                next();
+              }}
+            >
+              Continuar
+            </button>
+          </section>
+        )}
+
+        {i === 2 && (
+          <section>
+            {H(<>Com qual mão você escreve?</>)}
+            <p className="mt-2 text-muted">Na tradição, a mão dominante mostra o que você construiu até aqui.</p>
+            <div className="mt-6 grid gap-3">
+              {(["direita", "esquerda"] as Hand[]).map((h) => (
+                <button key={h} type="button" className={optionCls(a.hand === h)} onClick={() => choose("hand", h)}>
+                  Com a {h}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {i === 3 && (
+          <section>
+            {H(<>E o seu coração, como está?</>)}
+            <p className="mt-2 text-muted">A linha do coração se lê de um jeito diferente em cada fase.</p>
+            <div className="mt-6 grid gap-3">
+              {RELATIONSHIPS.map((r) => (
+                <button key={r} type="button" className={optionCls(a.relationship === r)} onClick={() => choose("relationship", r)}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {i === 4 && (
+          <section>
+            {H(<>O que você mais quer entender agora?</>)}
+            <div className="mt-6 grid gap-3">
+              {TOPICS.map((t) => (
+                <button key={t} type="button" className={optionCls(a.topic === t)} onClick={() => choose("topic", t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {i === 5 && (
+          <section>
+            {H(<>Que momento você está vivendo?</>)}
+            <p className="mt-2 text-muted">Confie na primeira resposta que vier.</p>
+            <div className="mt-6 grid gap-3">
+              {MOMENTS.map((m) => (
+                <button key={m} type="button" className={optionCls(a.moment === m)} onClick={() => choose("moment", m)}>
+                  {m}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {i >= TOTAL && (
+          <section className="text-center">
+            <p aria-hidden className="text-5xl text-gold">
+              {a.sign ? SIGN_GLYPH[a.sign] : "✦"}
+            </p>
+            {H(<>Tudo pronto, {first}.</>)}
+            <p className="mx-auto mt-4 max-w-sm text-lg leading-relaxed text-muted">
+              Com o que você contou, vamos olhar com atenção {a.topic ? FOCUS[a.topic] : "as quatro linhas principais"}
+              {a.moment ? `, e o que ela diz sobre ${MOMENT_PHRASE[a.moment]}` : ""}.
+            </p>
+            <p className="mt-6 text-muted">Agora falta o principal: a sua mão.</p>
+            <button
+              type="button"
+              className={`${primaryBtn} mt-6`}
+              onClick={() => onDone(a)}
+              disabled={!a.name.trim() || !a.hand || !a.topic}
+            >
+              Ir para a foto
+            </button>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

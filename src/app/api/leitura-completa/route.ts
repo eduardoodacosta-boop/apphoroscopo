@@ -5,6 +5,7 @@ import {
   fullUserText,
   parseMoment,
   parsePreviewContext,
+  parseQuestion,
   parseSign,
   toFullReading,
 } from "@/lib/full-reading";
@@ -47,8 +48,14 @@ export async function POST(request: Request) {
     system: FULL_SYSTEM_PROMPT,
     schema: FULL_SCHEMA,
     photoDataUrl: parsed.value.photo,
-    text: fullUserText(parsed.value, preview, parseSign(body.sign), parseMoment(body.moment)),
-    maxTokens: 6000,
+    text: fullUserText(
+      parsed.value,
+      preview,
+      parseSign(body.sign) ?? parsed.value.sign ?? null,
+      parseMoment(body.moment) ?? parsed.value.moment ?? null,
+      parseQuestion(body.question),
+    ),
+    maxTokens: 8000,
     label: "leitura-completa",
   });
   if (!r.ok) {

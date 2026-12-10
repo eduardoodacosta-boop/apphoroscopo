@@ -15,11 +15,10 @@ import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
 import { AfterPayQuestion } from "./AfterPayQuestion";
 import { ComboInvite } from "./ComboInvite";
-import { getSign, setSign, type Moment, type SignName } from "@/lib/sign";
+import { Quiz, type QuizAnswers } from "./Quiz";
+import { getSign, setSign, type SignName } from "@/lib/sign";
 
-type Hand = "direita" | "esquerda";
-type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
-type Answers = { name: string; hand: Hand | null; topic: Topic | null };
+type Answers = QuizAnswers;
 type Step = "sobre" | "foto" | "conferindo" | "resultado";
 type Reading =
   | { status: "idle" }
@@ -32,7 +31,6 @@ type Full =
   | { status: "done"; data: FullReading }
   | { status: "error"; message: string };
 
-const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
 
 const PREVIEW_STAGES: WaitStage[] = [
   { label: "Observando o formato da mão" },
@@ -79,43 +77,6 @@ function save(data: object) {
   }
 }
 
-function Choice<T extends string>({
-  options,
-  value,
-  onChange,
-  label,
-}: {
-  options: T[];
-  value: T | null;
-  onChange: (v: T) => void;
-  label: string;
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="mt-2 grid grid-cols-2 gap-2"
-    >
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={value === o}
-          onClick={() => onChange(o)}
-          className={`rounded-xl border px-4 py-3 text-left capitalize transition ${
-            value === o
-              ? "border-henna bg-card font-semibold"
-              : "border-line hover:border-muted"
-          }`}
-        >
-          {o}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 const primaryBtn =
   "inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 const secondaryBtn =
@@ -127,7 +88,11 @@ export function ReadingFlow() {
     name: "",
     hand: null,
     topic: null,
+    sign: null,
+    relationship: null,
+    moment: null,
   });
+  const [question, setQuestion] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -175,8 +140,6 @@ export function ReadingFlow() {
     };
   }, [preview]);
 
-  const aboutDone =
-    answers.name.trim().length > 0 && answers.hand && answers.topic;
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -211,6 +174,9 @@ export function ReadingFlow() {
           hand: answers.hand,
           topic: answers.topic,
           photo,
+          sign: answers.sign ?? getSign() ?? undefined,
+          relationship: answers.relationship ?? undefined,
+          moment: answers.moment ?? undefined,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -233,7 +199,7 @@ export function ReadingFlow() {
     }
   }
 
-  async function requestFull(auth: { orderId: string }, extra: { moment?: Moment } = {}) {
+  async function requestFull(auth: { orderId: string }, extra: { question?: string } = {}) {
     if (!result?.dataUrl || reading.status !== "done") return;
     setFull({ status: "loading" });
     try {
@@ -251,8 +217,10 @@ export function ReadingFlow() {
             locked: reading.data.locked,
           },
           ...auth,
-          sign: getSign() ?? undefined,
-          moment: extra.moment,
+          sign: answers.sign ?? getSign() ?? undefined,
+          relationship: answers.relationship ?? undefined,
+          moment: answers.moment ?? undefined,
+          question: extra.question,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -289,59 +257,14 @@ export function ReadingFlow() {
 
   return (
     <div>
-      <p className="text-sm text-muted">
-        Passo {step === "sobre" ? 1 : 2} de 2
-      </p>
-
       {step === "sobre" && (
-        <section>
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="mt-1 font-serif text-3xl outline-none"
-          >
-            Antes da foto, três perguntas
-          </h1>
-
-          <label className="mt-6 block font-semibold" htmlFor="nome">
-            Seu primeiro nome
-          </label>
-          <input
-            id="nome"
-            autoComplete="given-name"
-            value={answers.name}
-            onChange={(e) => setAnswers({ ...answers, name: e.target.value })}
-            className="mt-2 w-full rounded-xl border border-line bg-card px-4 py-3 text-lg outline-none focus:border-henna"
-            maxLength={40}
-          />
-
-          <p className="mt-6 font-semibold">Com qual mão você escreve?</p>
-          <Choice
-            label="Mão dominante"
-            options={["direita", "esquerda"] as Hand[]}
-            value={answers.hand}
-            onChange={(hand) => setAnswers({ ...answers, hand })}
-          />
-
-          <p className="mt-6 font-semibold">
-            O que você mais quer entender agora?
-          </p>
-          <Choice
-            label="Tema da leitura"
-            options={TOPICS}
-            value={answers.topic}
-            onChange={(topic) => setAnswers({ ...answers, topic })}
-          />
-
-          <button
-            type="button"
-            className={`${primaryBtn} mt-8`}
-            disabled={!aboutDone}
-            onClick={() => setStep("foto")}
-          >
-            Continuar
-          </button>
-        </section>
+        <Quiz
+          initial={answers}
+          onDone={(a) => {
+            setAnswers(a);
+            setStep("foto");
+          }}
+        />
       )}
 
       {step === "foto" && (
@@ -600,11 +523,11 @@ export function ReadingFlow() {
                       {full.status === "locked" && paidOrder && (
                         <AfterPayQuestion
                           name={answers.name.trim()}
-                          knownSign={getSign()}
-                          onAnswer={({ moment }) => {
+                          onAnswer={(q) => {
                             const id = paidOrder;
                             setPaidOrder(null);
-                            void requestFull({ orderId: id }, { moment });
+                            setQuestion(q ?? null);
+                            void requestFull({ orderId: id }, { question: q });
                           }}
                         />
                       )}
@@ -672,7 +595,7 @@ export function ReadingFlow() {
                   )}
                 </div>
                 {full.status === "done" && (
-                  <FullReadingView reading={full.data} />
+                  <FullReadingView reading={full.data} question={question} />
                 )}
                 {result?.dataUrl && (
                   <div className="reveal-in" style={{ animationDelay: "6s" }}>

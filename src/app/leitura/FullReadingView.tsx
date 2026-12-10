@@ -18,6 +18,7 @@ function asText(r: FullReading) {
     r.title,
     "",
     r.intro,
+    ...(r.questionAnswer ? ["", r.questionAnswer] : []),
     ...r.signs.flatMap((g, i) => ["", `${i + 1}. ${g.title}`, g.text]),
     ...r.sections.flatMap((s) => [
       "",
@@ -33,7 +34,7 @@ function asText(r: FullReading) {
   ].join("\n");
 }
 
-export function FullReadingView({ reading }: { reading: FullReading }) {
+export function FullReadingView({ reading, question }: { reading: FullReading; question?: string | null }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -53,6 +54,14 @@ export function FullReadingView({ reading }: { reading: FullReading }) {
         {reading.title}
       </h2>
       <p className="mt-4 text-lg leading-relaxed">{reading.intro}</p>
+
+      {reading.questionAnswer && (
+        <section className="mt-8 rounded-2xl border border-gold/40 bg-card p-5">
+          <p className="text-sm text-muted">Você perguntou</p>
+          {question && <p className="mt-1 font-serif text-xl">&ldquo;{question}&rdquo;</p>}
+          <p className="mt-3 text-lg leading-relaxed">{reading.questionAnswer}</p>
+        </section>
+      )}
 
       {reading.signs.length > 0 && (
         <section className="mt-10 border-t border-line pt-6">

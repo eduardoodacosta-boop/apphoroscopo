@@ -14,6 +14,8 @@ export type FullReading = {
   topicTitle: string;
   topic: string[];
   advice: string;
+  /** Resposta à pergunta que a pessoa fez depois do Pix (vazia se não perguntou). */
+  questionAnswer?: string;
 };
 
 export type PreviewContext = { title: string; paragraphs: string[]; locked: string[] };
@@ -43,7 +45,8 @@ Formato da resposta (JSON):
   - reading: 2 parágrafos de 3 a 4 frases cada.
 - topicTitle: título da seção sobre o tema escolhido (ex.: "O que sua mão diz sobre carreira").
 - topic: 3 parágrafos ligando tudo ao tema escolhido.
-- advice: um conselho final, prático e gentil, em 2 frases.`;
+- advice: um conselho final, prático e gentil, em 2 frases.
+- questionAnswer: se a pessoa fez uma pergunta, responda-a diretamente em 1 parágrafo de 4 a 6 frases, apoiado em traços concretos da mão. Se a pergunta pedir algo que as regras proíbem (saúde, morte, datas, números, dinheiro garantido, se alguém vai voltar), acolha com gentileza, explique que a mão não responde isso e ofereça o que ela mostra sobre o tema. Sem pergunta: string vazia.`;
 
 export const FULL_SCHEMA = {
   type: "object",
@@ -75,8 +78,9 @@ export const FULL_SCHEMA = {
     topicTitle: { type: "string" },
     topic: { type: "array", items: { type: "string" } },
     advice: { type: "string" },
+    questionAnswer: { type: "string" },
   },
-  required: ["title", "intro", "signs", "sections", "topicTitle", "topic", "advice"],
+  required: ["title", "intro", "signs", "sections", "topicTitle", "topic", "advice", "questionAnswer"],
   additionalProperties: false,
 } as const;
 
@@ -95,11 +99,18 @@ export function parseMoment(v: unknown): string | null {
   return typeof v === "string" && MOMENT_OPTIONS.includes(v) ? v : null;
 }
 
+export function parseQuestion(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const q = v.replace(/\s+/g, " ").trim().slice(0, 160);
+  return q.length >= 3 ? q : null;
+}
+
 export function fullUserText(
   input: ReadingInput,
   preview: PreviewContext,
   sign: string | null = null,
   moment: string | null = null,
+  question: string | null = null,
 ) {
   return [
     `Nome: ${input.name}`,
@@ -111,6 +122,8 @@ export function fullUserText(
     moment
       ? `Momento que a pessoa diz estar vivendo: "${moment}". Leve isso em conta na seção do tema e no conselho final, ligando ao que a mão mostra.`
       : "Momento atual: não informado.",
+    input.relationship && input.relationship !== "Prefiro não dizer" ? `Situação amorosa: ${input.relationship}` : "",
+    question ? `Pergunta da pessoa (responda em questionAnswer): "${question}"` : "Pergunta da pessoa: nenhuma.",
     "",
     "Prévia já entregue:",
     preview.title,
@@ -163,6 +176,7 @@ export function toFullReading(raw: unknown): FullReading | null {
     topicTitle: str(r.topicTitle),
     topic: strs(r.topic),
     advice: str(r.advice),
+    questionAnswer: str(r.questionAnswer),
   };
   if (!full.title || full.sections.length < 4 || full.topic.length === 0) return null;
   return full;

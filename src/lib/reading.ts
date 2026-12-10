@@ -5,11 +5,27 @@ export const MODEL = "claude-sonnet-5-5";
 export const TOPICS = ["Amor", "Carreira", "Autoconhecimento", "Família"] as const;
 export const HANDS = ["direita", "esquerda"] as const;
 
+export const RELATIONSHIPS = ["Solteiro(a)", "Num relacionamento", "É complicado", "Prefiro não dizer"] as const;
+export const MOMENT_OPTIONS = [
+  "Começando algo novo",
+  "Encerrando um ciclo",
+  "Em dúvida entre dois caminhos",
+  "Esperando um sinal",
+] as const;
+export const SIGN_NAMES = [
+  "Áries", "Touro", "Gêmeos", "Câncer", "Leão", "Virgem",
+  "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes",
+] as const;
+
 export type ReadingInput = {
   name: string;
   hand: (typeof HANDS)[number];
   topic: (typeof TOPICS)[number];
   photo: string; // data URL JPEG
+  /** Respostas do questionário, opcionais. */
+  sign?: string;
+  relationship?: string;
+  moment?: string;
 };
 
 export type Preview = {
@@ -40,9 +56,18 @@ export function parseInput(body: unknown): { ok: true; value: ReadingInput } | {
     return { ok: false, error: "Foto inválida." };
   }
   if (photo.length > MAX_PHOTO_CHARS) return { ok: false, error: "Foto grande demais." };
+  const pick = (v: unknown, list: readonly string[]) => (typeof v === "string" && list.includes(v) ? v : undefined);
   return {
     ok: true,
-    value: { name, hand: b.hand as ReadingInput["hand"], topic: b.topic as ReadingInput["topic"], photo },
+    value: {
+      name,
+      hand: b.hand as ReadingInput["hand"],
+      topic: b.topic as ReadingInput["topic"],
+      photo,
+      sign: pick(b.sign, SIGN_NAMES),
+      relationship: pick(b.relationship, RELATIONSHIPS),
+      moment: pick(b.moment, MOMENT_OPTIONS),
+    },
   };
 }
 
@@ -63,6 +88,7 @@ Se for uma palma, escreva a PRÉVIA grátis. O objetivo dela é um só: a pessoa
 - Escolha UM traço visível e marcante desta mão (comprimento, curva, profundidade, um cruzamento, o formato da palma ou dos dedos) e transforme em uma revelação específica, surpreendente e acolhedora sobre a pessoa, ligada ao tema escolhido. Nada genérico que serviria para qualquer mão.
 - Trate a pessoa pelo primeiro nome uma vez.
 - Na tradição, a mão dominante mostra o que a pessoa construiu até aqui.
+- A mensagem pode trazer o signo, a situação amorosa e o momento que a pessoa diz viver. Use com sutileza: parta sempre do traço da mão e, no máximo uma vez, ligue-o ao momento ou à situação amorosa, para a pessoa sentir que a mão confirma o que ela está vivendo. Não repita as respostas dela como lista.
 
 ${RULES}
 
@@ -89,7 +115,16 @@ export const PREVIEW_SCHEMA = {
 } as const;
 
 export function userText(input: ReadingInput) {
-  return `Nome: ${input.name}\nMão fotografada: ${input.hand} (a mão dominante)\nTema escolhido: ${input.topic}`;
+  return [
+    `Nome: ${input.name}`,
+    `Mão fotografada: ${input.hand} (a mão dominante)`,
+    `Tema escolhido: ${input.topic}`,
+    input.sign ? `Signo: ${input.sign}` : "",
+    input.relationship && input.relationship !== "Prefiro não dizer" ? `Situação amorosa: ${input.relationship}` : "",
+    input.moment ? `Momento que diz viver: ${input.moment}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** Confere o que o modelo devolveu antes de mandar para a pessoa. */

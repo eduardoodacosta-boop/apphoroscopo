@@ -90,8 +90,13 @@ function SignQuestion() {
 
   useEffect(() => {
     const known = getSign();
+    if (!known) return;
+    // Signo já informado no questionário: um instante de "consulta" e depois a resposta.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (known) setSignState(SIGNS.find((s) => s.n === known) ?? null);
+    setSignState(SIGNS.find((s) => s.n === known) ?? null);
+    setConsulting(true);
+    const t = setTimeout(() => setConsulting(false), 3200);
+    return () => clearTimeout(t);
   }, []);
 
   function choose(s: (typeof SIGNS)[number]) {

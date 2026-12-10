@@ -27,7 +27,7 @@ export default function Privacidade() {
           é gravada em banco de dados, disco ou registros.
         </li>
         <li>
-          <strong>Primeiro nome, mão dominante, tema e signo (opcional):</strong> para personalizar a leitura.
+          <strong>Primeiro nome, mão dominante, tema, signo, situação amorosa, momento de vida e a pergunta que você fizer:</strong> para personalizar a leitura. A data de nascimento serve só para calcular o signo no seu aparelho e não é enviada para nós.
         </li>
         <li>
           <strong>E-mail:</strong> informado no pagamento, é enviado ao Mercado Pago para o comprovante e a identificação
