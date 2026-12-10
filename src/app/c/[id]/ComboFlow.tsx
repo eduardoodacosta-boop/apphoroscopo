@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { checkPalmPhoto, preloadDetector, type CheckResult } from "@/lib/palm-check";
 import { RELATION_TEXT, isMyInvite } from "@/lib/combo-client";
 import { MappedPalm } from "@/app/leitura/MappedPalm";
@@ -44,7 +45,8 @@ const stages = (a: string): WaitStage[] => [
   { label: "Calculando a combinação" },
 ];
 
-export function ComboFlow({ id }: { id: string }) {
+export function ComboFlow() {
+  const id = String(useParams<{ id: string }>().id ?? "");
   const [view, setView] = useState<View | null>(null);
   const [missing, setMissing] = useState(false);
   const [mine, setMine] = useState(false);

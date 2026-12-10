@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ComboFlow } from "./ComboFlow";
 
 export const metadata: Metadata = {
@@ -7,12 +8,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function ComboPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default function ComboPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-5 pb-16">
       <div className="pt-8">
-        <ComboFlow id={id} />
+        <Suspense fallback={<p className="text-muted">Carregando…</p>}>
+          <ComboFlow />
+        </Suspense>
       </div>
     </main>
   );
