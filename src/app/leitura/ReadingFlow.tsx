@@ -7,6 +7,7 @@ import type { FullReading } from "@/lib/full-reading";
 import { FullReadingView } from "./FullReadingView";
 import { ReadingWait, type WaitStage } from "./ReadingWait";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
+import { loadPending, storePending } from "@/lib/pending-order";
 
 type Hand = "direita" | "esquerda";
 type Topic = "Amor" | "Carreira" | "Autoconhecimento" | "Família";
@@ -43,28 +44,10 @@ const fullStages = (topic: string | null): WaitStage[] => [
   { label: "Escrevendo a sua leitura completa" },
 ];
 const STORAGE_KEY = "palma-leitura";
-const ORDER_KEY = "um-sinal-pedido";
-
-// Pedido de Pix em andamento, guardado só neste aparelho para a leitura abrir mesmo se a página recarregar
-// enquanto a pessoa paga no app do banco. Apagado assim que a leitura completa é entregue.
+// Pedido de Pix em andamento: ver src/lib/pending-order.ts.
 type SavedOrder = { answers: Answers; photo: string; preview: Preview; order: PixOrder };
-
-function loadOrder(): SavedOrder | null {
-  try {
-    const raw = sessionStorage.getItem(ORDER_KEY);
-    return raw ? (JSON.parse(raw) as SavedOrder) : null;
-  } catch {
-    return null;
-  }
-}
-function storeOrder(v: SavedOrder | null) {
-  try {
-    if (v) sessionStorage.setItem(ORDER_KEY, JSON.stringify(v));
-    else sessionStorage.removeItem(ORDER_KEY);
-  } catch {
-    // sem armazenamento: o pagamento segue só nesta página
-  }
-}
+const loadOrder = () => loadPending<SavedOrder>();
+const storeOrder = (v: SavedOrder | null) => storePending(v);
 
 function save(data: object) {
   try {
@@ -131,7 +114,7 @@ export function ReadingFlow() {
     if (step === "foto") void preloadDetector();
   }, [step]);
 
-  // Retoma um Pix em andamento (por exemplo, se o celular recarregou a página durante o pagamento).
+  // Retoma um Pix em andamento (página fechada ou recarregada durante o pagamento, até 24 h).
   useEffect(() => {
     const saved = loadOrder();
     if (!saved) return;

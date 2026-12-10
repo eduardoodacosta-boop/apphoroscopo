@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PalmArt } from "@/components/PalmArt";
+import { ResumeBanner } from "@/components/ResumeBanner";
 
 const TRUST = ["Sem cadastro", "Pronta em 1 minuto", "Foto apagada depois da leitura"];
 
@@ -102,6 +103,7 @@ function Check({ ok }: { ok: boolean }) {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pb-16">
+      <ResumeBanner />
       <section className="grid items-center gap-6 pt-10 pb-14 md:grid-cols-[1.1fr_1fr] md:gap-10 md:pt-16">
         <div>
           <h1 className="font-serif text-[2.5rem] leading-[1.05] md:text-[3.6rem]">

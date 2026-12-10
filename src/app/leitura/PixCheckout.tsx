@@ -178,6 +178,10 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
         Esperando a confirmação do pagamento…
       </p>
       <p className="mt-2 text-center text-xs text-muted">O código vale por 30 minutos.</p>
+      <p className="mt-4 text-center text-xs text-muted">
+        Pode fechar esta página: ao voltar neste celular, a leitura continua daqui. Algum problema? Escreva para
+        umsinal.app@gmail.com com o pedido <span className="font-mono">{order.orderId}</span>.
+      </p>
     </div>
   );
 }
