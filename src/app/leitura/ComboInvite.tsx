@@ -8,7 +8,18 @@ import { RELATION_TEXT, rememberInvite } from "@/lib/combo-client";
 const RELATIONS = ["Amor", "Trabalho", "Amizade", "Família"] as const;
 
 /** Depois da leitura: convidar alguém para combinar as mãos. A foto vira uma descrição em texto no servidor. */
-export function ComboInvite({ name, photo }: { name: string; photo: string }) {
+export function ComboInvite({
+  name,
+  photo,
+  profile,
+  sign,
+}: {
+  name: string;
+  photo: string;
+  /** Descrição da mão que veio com a prévia: com ela, o convite sai na hora. */
+  profile?: string;
+  sign?: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [relation, setRelation] = useState<(typeof RELATIONS)[number] | null>(null);
   const [email, setEmail] = useState("");
@@ -24,7 +35,14 @@ export function ComboInvite({ name, photo }: { name: string; photo: string }) {
       const res = await fetch("/api/combinar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, relation, photo, email: email.trim() || undefined, consent }),
+        body: JSON.stringify({
+          name,
+          relation,
+          email: email.trim() || undefined,
+          consent,
+          sign: sign ?? undefined,
+          ...(profile ? { profile } : { photo }),
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.id) {
@@ -118,7 +136,16 @@ export function ComboInvite({ name, photo }: { name: string; photo: string }) {
               disabled={!relation || !consent || state.s === "creating"}
               className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {state.s === "creating" ? "Preparando o convite…" : "Criar convite"}
+              {state.s === "creating" ? (
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className="inline-block animate-spin [animation-duration:1.6s]">
+                    ✦
+                  </span>
+                  Preparando o convite…
+                </span>
+              ) : (
+                "Criar convite"
+              )}
             </button>
             {state.s === "error" && <p className="mt-3 text-bad">{state.m}</p>}
           </div>

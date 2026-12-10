@@ -34,7 +34,8 @@ const MOMENT_PHRASE: Record<(typeof MOMENTS)[number], string> = {
   "Em dúvida entre dois caminhos": "os dois caminhos à sua frente",
   "Esperando um sinal": "o sinal que você espera",
 };
-const TOTAL = 6;
+export type QuizStep = "name" | "birth" | "hand" | "heart" | "topic" | "moment";
+const ALL_STEPS: QuizStep[] = ["name", "birth", "hand", "heart", "topic", "moment"];
 
 const optionCls = (on: boolean) =>
   `w-full rounded-2xl border px-5 py-4 text-left text-lg transition ${
@@ -43,7 +44,19 @@ const optionCls = (on: boolean) =>
 const primaryBtn =
   "inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 
-export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: QuizAnswers) => void }) {
+export function Quiz({
+  initial,
+  onDone,
+  steps = ALL_STEPS,
+  outro,
+}: {
+  initial: QuizAnswers;
+  onDone: (a: QuizAnswers) => void;
+  steps?: QuizStep[];
+  /** Texto da tela final; sem ele, mostra o foco da leitura individual. */
+  outro?: (a: QuizAnswers) => React.ReactNode;
+}) {
+  const TOTAL = steps.length;
   const [a, setA] = useState<QuizAnswers>(initial);
   const [i, setI] = useState(0);
   const [day, setDay] = useState("");
@@ -58,8 +71,9 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
   }, []);
   const first = a.name.trim().split(" ")[0] || "";
 
+  // Leva o foco para a pergunta nova (leitores de tela), mas não na primeira tela.
   useEffect(() => {
-    heading.current?.focus();
+    if (i > 0) heading.current?.focus({ preventScroll: true });
   }, [i]);
 
   const next = () => setI((v) => v + 1);
@@ -99,7 +113,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
       )}
 
       <div key={i} className="fact-in">
-        {i === 0 && (
+        {steps[i] === "name" && (
           <section>
             {H(<>Para começar, como você se chama?</>)}
             <p className="mt-2 text-muted">Só o primeiro nome. É assim que a leitura vai falar com você.</p>
@@ -118,7 +132,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
           </section>
         )}
 
-        {i === 1 && (
+        {steps[i] === "birth" && (
           <section>
             {H(<>{first}, quando você nasceu?</>)}
             <p className="mt-2 text-muted">Para cruzar a sua mão com o seu signo. A data não sai do seu celular.</p>
@@ -174,7 +188,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
           </section>
         )}
 
-        {i === 2 && (
+        {steps[i] === "hand" && (
           <section>
             {H(<>Com qual mão você escreve?</>)}
             <p className="mt-2 text-muted">Na tradição, a mão dominante mostra o que você construiu até aqui.</p>
@@ -188,7 +202,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
           </section>
         )}
 
-        {i === 3 && (
+        {steps[i] === "heart" && (
           <section>
             {H(<>E o seu coração, como está?</>)}
             <p className="mt-2 text-muted">A linha do coração se lê de um jeito diferente em cada fase.</p>
@@ -202,7 +216,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
           </section>
         )}
 
-        {i === 4 && (
+        {steps[i] === "topic" && (
           <section>
             {H(<>O que você mais quer entender agora?</>)}
             <div className="mt-6 grid gap-3">
@@ -215,7 +229,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
           </section>
         )}
 
-        {i === 5 && (
+        {steps[i] === "moment" && (
           <section>
             {H(<>Que momento você está vivendo?</>)}
             <p className="mt-2 text-muted">Confie na primeira resposta que vier.</p>
@@ -235,16 +249,20 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
               {a.sign ? SIGN_GLYPH[a.sign] : "✦"}
             </p>
             {H(<>Tudo pronto, {first}.</>)}
+            {outro ? (
+              <div className="mx-auto mt-4 max-w-sm text-lg leading-relaxed text-muted">{outro(a)}</div>
+            ) : (
             <p className="mx-auto mt-4 max-w-sm text-lg leading-relaxed text-muted">
               Com o que você contou, vamos olhar com atenção {a.topic ? FOCUS[a.topic] : "as quatro linhas principais"}
               {a.moment ? `, e o que ela diz sobre ${MOMENT_PHRASE[a.moment]}` : ""}.
             </p>
+            )}
             <p className="mt-6 text-muted">Agora falta o principal: a sua mão.</p>
             <button
               type="button"
               className={`${primaryBtn} mt-6`}
               onClick={() => onDone(a)}
-              disabled={!a.name.trim() || !a.hand || !a.topic}
+              disabled={!a.name.trim() || !a.hand || (steps.includes("topic") && !a.topic)}
             >
               Ir para a foto
             </button>

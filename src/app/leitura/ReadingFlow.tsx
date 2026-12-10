@@ -602,6 +602,8 @@ export function ReadingFlow() {
                     <ComboInvite
                       name={answers.name.trim()}
                       photo={result.dataUrl}
+                      profile={reading.data.profile}
+                      sign={answers.sign ?? getSign()}
                     />
                   </div>
                 )}

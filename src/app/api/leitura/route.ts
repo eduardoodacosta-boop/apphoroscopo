@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     schema: PREVIEW_SCHEMA,
     photoDataUrl: input.photo,
     text: userText(input),
-    maxTokens: 1200,
+    maxTokens: 2500,
     label: "previa",
   });
   if (!r.ok) {

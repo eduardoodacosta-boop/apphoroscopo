@@ -40,6 +40,8 @@ export type Preview = {
   signsTotal: number;
   /** Títulos dos sinais bloqueados; a leitura completa responde cada um. */
   locked: string[];
+  /** Descrição objetiva da mão, para combinar com a de outra pessoa sem guardar a foto. */
+  profile?: string;
 };
 
 export const MAX_PHOTO_CHARS = 3_000_000;
@@ -97,7 +99,8 @@ Formato da resposta (JSON):
 - hook: a revelação, em 2 a 3 frases curtas. Comece pelo que se vê na mão ("Sua linha da cabeça desce em curva…") e termine no que isso diz sobre a pessoa.
 - cliffhanger: UMA frase que começa a revelação seguinte, sobre o tema escolhido, e para no meio, sem concluir, terminando em "…". Ela precisa deixar uma pergunta aberta. Exemplo de forma: "E tem um detalhe perto do seu dedo de Júpiter que muda tudo sobre o seu próximo passo na carreira: ele indica que…".
 - signsTotal: número inteiro entre 6 e 8: quantos sinais a leitura completa cobre ao todo, contando o já revelado.
-- locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento) e despertando curiosidade, como "O que a curva da sua linha do coração diz sobre o próximo amor". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.`;
+- locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento) e despertando curiosidade, como "O que a curva da sua linha do coração diz sobre o próximo amor". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.
+- profile: descrição objetiva desta mão em 100 a 160 palavras, para uso interno (a pessoa não vê): formato da palma e dos dedos e o elemento (terra, ar, fogo ou água); como são as linhas do coração, da cabeça, da vida e do destino (comprimento, curva, profundidade, início e fim, ramificações); os montes mais marcados. Só o que se vê, sem interpretação.`;
 
 export const PREVIEW_SCHEMA = {
   type: "object",
@@ -109,8 +112,9 @@ export const PREVIEW_SCHEMA = {
     cliffhanger: { type: "string" },
     signsTotal: { type: "integer" },
     locked: { type: "array", items: { type: "string" } },
+    profile: { type: "string" },
   },
-  required: ["isPalm", "problem", "title", "hook", "cliffhanger", "signsTotal", "locked"],
+  required: ["isPalm", "problem", "title", "hook", "cliffhanger", "signsTotal", "locked", "profile"],
   additionalProperties: false,
 } as const;
 
@@ -141,6 +145,7 @@ export function toPreview(raw: unknown): Preview | null {
     cliffhanger: str(r.cliffhanger),
     signsTotal: locked.length + 1,
     locked,
+    profile: str(r.profile).slice(0, 2000) || undefined,
   };
   if (p.isPalm && (!p.title || !p.hook || locked.length < 3)) return null;
   if (!p.isPalm && !p.problem) p.problem = "Não consegui ver bem a palma. Tente de novo com a mão aberta, de frente e com boa luz.";

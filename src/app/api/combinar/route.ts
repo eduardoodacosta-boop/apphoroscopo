@@ -4,6 +4,7 @@ import {
   PROFILE_SYSTEM,
   RELATIONS,
   cleanName,
+  cleanSign,
   newComboId,
   saveCombo,
   validPhoto,
@@ -30,9 +31,23 @@ export async function POST(request: Request) {
   if (!name) return Response.json({ error: "Falta o nome." }, { status: 400 });
   if (!RELATIONS.includes(body.relation as Relation)) return Response.json({ error: "Escolha a relação." }, { status: 400 });
   if (body.consent !== true) return Response.json({ error: "Falta a autorização." }, { status: 400 });
-  if (!validPhoto(body.photo)) return Response.json({ error: "Foto inválida." }, { status: 400 });
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email && !validEmail(email)) return Response.json({ error: "Confira o e-mail." }, { status: 400 });
+
+  const sign = cleanSign(body.sign);
+  // Caminho rápido: a prévia já trouxe a descrição da mão; não precisa ler a foto de novo.
+  const given = typeof body.profile === "string" ? body.profile.trim() : "";
+  if (given.length >= 200) {
+    const combo: Combo = {
+      id: newComboId(),
+      createdAt: Date.now(),
+      relation: body.relation as Relation,
+      a: { name, profile: given.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}) },
+    };
+    await saveCombo(combo);
+    return Response.json({ id: combo.id });
+  }
+  if (!validPhoto(body.photo)) return Response.json({ error: "Foto inválida." }, { status: 400 });
 
   const r = await askClaudeJson({
     system: PROFILE_SYSTEM,
@@ -52,7 +67,7 @@ export async function POST(request: Request) {
     id: newComboId(),
     createdAt: Date.now(),
     relation: body.relation as Relation,
-    a: { name, profile: j.profile.slice(0, 2000), ...(email ? { email } : {}) },
+    a: { name, profile: j.profile.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}) },
   };
   await saveCombo(combo);
   return Response.json({ id: combo.id });

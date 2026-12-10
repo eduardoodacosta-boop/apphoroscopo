@@ -10,6 +10,7 @@ import { ReadingWait, type WaitStage } from "@/app/leitura/ReadingWait";
 import { PixCheckout, type PixOrder } from "@/app/leitura/PixCheckout";
 import { ShareInvite } from "@/components/ShareInvite";
 import { ScoreRing } from "./ScoreRing";
+import { Quiz, type QuizAnswers } from "@/app/leitura/Quiz";
 
 type Preview = { score: number; title: string; hook: string; cliffhanger: string; locked: string[] };
 type Full = {
@@ -52,7 +53,16 @@ export function ComboFlow() {
   const [mine, setMine] = useState(false);
 
   // Pessoa convidada (B)
-  const [name, setName] = useState("");
+  const [answers, setAnswers] = useState<QuizAnswers>({
+    name: "",
+    hand: null,
+    topic: null,
+    sign: null,
+    relationship: null,
+    moment: null,
+  });
+  const [quizDone, setQuizDone] = useState(false);
+  const name = answers.name;
   const [consent, setConsent] = useState(false);
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [phase, setPhase] = useState<"form" | "checking" | "reading" | "error">("form");
@@ -77,7 +87,7 @@ export function ComboFlow() {
   }, [id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setMine(isMyInvite(id));
     void load();
     try {
@@ -120,7 +130,13 @@ export function ComboFlow() {
       const res = await fetch(`/api/combinar/${id}/previa`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), photo: r.dataUrl, consent }),
+        body: JSON.stringify({
+          name: name.trim(),
+          photo: r.dataUrl,
+          consent,
+          sign: answers.sign ?? undefined,
+          hand: answers.hand ?? undefined,
+        }),
       });
       const data = await res.json().catch(() => null);
       if (res.status === 409 && data?.view) {
@@ -192,32 +208,46 @@ export function ComboFlow() {
       );
     }
 
+    if (!quizDone) {
+      return (
+        <section>
+          <div className="mb-8 rounded-2xl border border-line bg-card p-5">
+            <p className="text-sm text-muted">Um Sinal · leitura de mão</p>
+            <p className="mt-1 font-serif text-2xl leading-tight">
+              {view.aName} quer saber se as mãos de vocês combinam {rel.em} {rel.emoji}
+            </p>
+            <p className="mt-2 text-muted">
+              A mão de {view.aName} já foi lida. Três perguntas rápidas e a foto da sua palma, e vocês veem a nota de
+              compatibilidade na hora.
+            </p>
+          </div>
+          <Quiz
+            initial={answers}
+            steps={["name", "birth", "hand"]}
+            outro={(a) => (
+              <p>
+                Agora a sua mão, {a.name.trim().split(" ")[0]}, vai ser colocada ao lado da de {view.aName}.
+              </p>
+            )}
+            onDone={(a) => {
+              setAnswers(a);
+              setQuizDone(true);
+            }}
+          />
+        </section>
+      );
+    }
+
     return (
       <section>
-        <p className="text-sm text-muted">Um Sinal · leitura de mão</p>
-        <h1 className="mt-1 font-serif text-3xl leading-tight">
-          {view.aName} quer saber se as mãos de vocês combinam {rel.em} {rel.emoji}
-        </h1>
+        <h1 className="font-serif text-3xl leading-tight">A foto da sua palma, {name.trim().split(" ")[0]}</h1>
         <p className="mt-3 text-muted">
-          A mão de {view.aName} já foi lida. Falta a sua: tire uma foto da palma e veja, na hora, a nota de
-          compatibilidade de vocês.
+          Use a mão {answers.hand ?? "com que você escreve"}: aberta, virada para a câmera, inteira na foto.
         </p>
 
-        <label className="mt-6 block font-semibold" htmlFor="nome">
-          Seu primeiro nome
-        </label>
-        <input
-          id="nome"
-          autoComplete="given-name"
-          value={name}
-          maxLength={40}
-          onChange={(e) => setName(e.target.value)}
-          className="mt-2 w-full rounded-xl border border-line bg-card px-4 py-3 text-lg outline-none focus:border-henna"
-        />
-
         <ul className="mt-5 space-y-1.5 text-sm text-muted">
-          <li>Palma da mão com que você escreve, aberta e virada para a câmera.</li>
-          <li>Mão inteira na foto, boa luz e fundo liso.</li>
+          <li>Dedos esticados e um pouco afastados.</li>
+          <li>Boa luz, de preferência natural, e fundo liso.</li>
         </ul>
 
         <label className="mt-5 flex cursor-pointer gap-3 rounded-xl border border-line bg-card p-4 text-sm">

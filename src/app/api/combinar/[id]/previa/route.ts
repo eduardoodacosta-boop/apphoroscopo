@@ -3,6 +3,7 @@ import {
   PREVIEW_SCHEMA,
   PREVIEW_SYSTEM,
   cleanName,
+  cleanSign,
   loadCombo,
   publicView,
   saveCombo,
@@ -34,15 +35,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (body.consent !== true) return Response.json({ error: "Falta a autorização." }, { status: 400 });
   if (!validPhoto(body.photo)) return Response.json({ error: "Foto inválida." }, { status: 400 });
 
+  const sign = cleanSign(body.sign);
+  const hand = body.hand === "direita" || body.hand === "esquerda" ? body.hand : undefined;
   const r = await askClaudeJson({
     system: PREVIEW_SYSTEM,
     schema: PREVIEW_SCHEMA,
     photoDataUrl: body.photo,
     text: [
       `Relação: ${c.relation}`,
-      `Pessoa 1 (já lida): ${c.a.name}`,
+      `Pessoa 1 (já lida): ${c.a.name}${c.a.sign ? `, signo ${c.a.sign}` : ""}`,
       `Mão de ${c.a.name}: ${c.a.profile}`,
-      `Pessoa 2 (a mão desta foto): ${name}`,
+      `Pessoa 2 (a mão desta foto, com quem você fala): ${name}${sign ? `, signo ${sign}` : ""}${hand ? `, mão ${hand} (a dominante)` : ""}`,
     ].join("\n"),
     maxTokens: 3500,
     label: "combinacao-previa",
@@ -55,7 +58,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // Outra pessoa pode ter respondido ao mesmo tempo: quem gravou primeiro vale.
   const again = await loadCombo(id);
   if (again?.b) return Response.json({ error: "Essa combinação já foi feita.", view: publicView(again) }, { status: 409 });
-  const updated = { ...c, b: { name, profile: profile.slice(0, 2000) }, preview };
+  const updated = { ...c, b: { name, profile: profile.slice(0, 2000), ...(sign ? { sign } : {}), ...(hand ? { hand } : {}) }, preview };
   await saveCombo(updated);
   return Response.json(publicView(updated));
 }

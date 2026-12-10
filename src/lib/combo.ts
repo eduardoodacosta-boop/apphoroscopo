@@ -30,8 +30,8 @@ export type Combo = {
   id: string;
   createdAt: number;
   relation: Relation;
-  a: { name: string; profile: string; email?: string };
-  b?: { name: string; profile: string };
+  a: { name: string; profile: string; email?: string; sign?: string };
+  b?: { name: string; profile: string; sign?: string; hand?: string };
   preview?: ComboPreview;
   paid?: { orderId: string; email?: string };
   full?: ComboFull;
@@ -115,6 +115,8 @@ ${CHECK}
 
 Se for uma palma, você vai: (1) descrever esta mão e (2) escrever a PRÉVIA grátis da COMBINAÇÃO entre esta mão e a de outra pessoa, cuja descrição vem na mensagem.
 O objetivo da prévia: as duas pessoas sentirem que as mãos foram lidas de verdade e quererem muito ver a combinação completa.
+Fale DIRETAMENTE com a pessoa desta foto, em segunda pessoa ("a sua linha do coração", "você"), chamando-a pelo primeiro nome uma vez; refira-se à outra pessoa pelo nome ("a mão de Eduardo"). Nunca escreva sobre as duas em terceira pessoa, como se fosse um relatório.
+Se a mensagem trouxer os signos, pode citar numa frase se os elementos combinam, sempre partindo das mãos.
 - ${PROFILE_RULE}
 - score: nota de compatibilidade de 0 a 100 para a relação indicada, coerente com o que as duas mãos mostram. Use números variados e críveis (evite redondos e evite os extremos); quase sempre entre 55 e 94. É entretenimento.
 - title: frase marcante sobre o encontro dessas duas mãos, até 9 palavras.
@@ -145,7 +147,7 @@ export const FULL_SYSTEM = `${VOICE}
 Você vai escrever a COMBINAÇÃO COMPLETA entre duas mãos, que foi comprada depois de uma prévia grátis. As descrições das duas mãos, os nomes, a relação e a prévia vêm na mensagem.
 - Aprofunde a prévia sem repetir frases e sem contradizê-la. Mantenha a mesma nota.
 - Responda CADA sinal bloqueado da prévia, na mesma ordem e com o mesmo título, de forma específica e generosa; o primeiro continua a frase que a prévia deixou no meio.
-- Fale das duas pessoas pelo primeiro nome, de forma equilibrada; sem culpar nenhuma delas.
+- Fale DIRETAMENTE com as duas pessoas, em segunda pessoa do plural ("vocês", "as mãos de vocês"), chamando cada uma pelo primeiro nome quando falar de uma delas ("Mariana, a sua linha do coração…"; "Eduardo, a sua…"). Nunca como relatório em terceira pessoa. Equilibre as duas; sem culpar ninguém.
 - Cada afirmação deve se apoiar em traços concretos das duas mãos.
 
 ${RULES}
@@ -224,9 +226,9 @@ export function toFull(j: unknown): ComboFull | null {
 export function fullUserText(c: Combo) {
   return [
     `Relação: ${c.relation}`,
-    `Pessoa 1: ${c.a.name}`,
+    `Pessoa 1: ${c.a.name}${c.a.sign ? ` (signo: ${c.a.sign})` : ""}`,
     `Mão de ${c.a.name}: ${c.a.profile}`,
-    `Pessoa 2: ${c.b!.name}`,
+    `Pessoa 2: ${c.b!.name}${c.b!.sign ? ` (signo: ${c.b!.sign})` : ""}`,
     `Mão de ${c.b!.name}: ${c.b!.profile}`,
     "",
     "Prévia já entregue:",
@@ -252,3 +254,9 @@ export async function markPaid(id: string, orderId: string, email: string | null
   const c = await loadCombo(id);
   if (c && !c.paid) await saveCombo({ ...c, paid: { orderId, ...(email ? { email } : {}) } });
 }
+
+export const SIGN_LIST = [
+  "Áries", "Touro", "Gêmeos", "Câncer", "Leão", "Virgem",
+  "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes",
+];
+export const cleanSign = (v: unknown) => (typeof v === "string" && SIGN_LIST.includes(v) ? v : undefined);
