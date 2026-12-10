@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { PalmArt } from "@/components/PalmArt";
 import { ResumeBanner } from "@/components/ResumeBanner";
+import { HeroDemo } from "@/components/HeroDemo";
+import { StartForm } from "@/components/StartForm";
 
-const TRUST = ["Sem cadastro", "Pronta em 1 minuto", "Foto apagada depois da leitura"];
+const TRUST = ["Grátis para começar", "Sem cadastro", "Foto apagada depois da leitura"];
 
 const EXAMPLE = [
   {
@@ -23,35 +24,10 @@ const EXAMPLE = [
   },
 ];
 
-const LINES = [
-  { t: "Linha do coração", d: "Como você ama, se apega e lida com as emoções." },
-  { t: "Linha da cabeça", d: "Seu jeito de pensar, decidir e aprender." },
-  { t: "Linha da vida", d: "Sua energia, seus ritmos e as grandes mudanças de fase." },
-  { t: "Linha do destino", d: "Trabalho, vocação e o rumo que você está construindo." },
-];
-
-const HISTORY = [
-  { when: "Índia antiga", what: "Onde a leitura das mãos provavelmente nasceu." },
-  { when: "China, Pérsia, Egito e Grécia", what: "Por onde a prática se espalhou e ganhou método." },
-  { when: "Renascimento", what: "Volta a ser estudada na Europa depois de séculos em baixa." },
-  { when: "Século XIX", what: "D'Arpentigny e Cheiro popularizam a quiromancia no Ocidente." },
-];
-
 const STEPS = [
-  { t: "Responda 3 perguntas", d: "Seu nome, sua mão dominante e o tema que mais te interessa agora." },
-  { t: "Fotografe a palma", d: "Mão aberta, dedos esticados, boa luz. O site confere a foto na hora." },
-  { t: "Leia a prévia grátis", d: "Se quiser a leitura completa, ela custa R$ 14,90 no Pix ou no cartão." },
-];
-
-const IS = [
-  "Uma leitura feita a partir das linhas e do formato da sua mão",
-  "Interpretação fiel à tradição da quiromancia",
-  "Um convite para refletir sobre o tema que você escolheu",
-];
-const IS_NOT = [
-  "Previsão garantida do futuro",
-  "Diagnóstico de saúde ou conselho financeiro",
-  "Ciência: é tradição e autoconhecimento",
+  { t: "Conte um pouco de você", d: "Seis perguntas de um toque: nome, signo, momento de vida. Leva 40 segundos." },
+  { t: "Fotografe a palma", d: "A sua mão aparece na tela e as linhas são traçadas em luz, uma a uma." },
+  { t: "Leia a prévia grátis", d: "Uma revelação sobre você e os sinais que a sua mão guarda. A leitura completa custa R$ 9,90." },
 ];
 
 const FAQ = [
@@ -76,6 +52,18 @@ const FAQ = [
     a: "Comece pela mão dominante, a que você usa para escrever. Na tradição, ela mostra o que você construiu até aqui.",
   },
   {
+    q: "De onde vem a quiromancia?",
+    a: "A leitura das mãos provavelmente nasceu na Índia antiga e se espalhou pela China, Pérsia, Egito e Grécia. Voltou a ser estudada na Europa no Renascimento e foi popularizada no Ocidente no século XIX por D'Arpentigny e Cheiro (fonte: Encyclopaedia Britannica, verbete “palmistry”).",
+  },
+  {
+    q: "O que a leitura é, e o que não é?",
+    a: "É uma leitura feita a partir das linhas e do formato da sua mão, fiel à tradição da quiromancia, e um convite para refletir. Não é previsão garantida do futuro, não é diagnóstico de saúde nem conselho financeiro, e não é ciência: é tradição e autoconhecimento.",
+  },
+  {
+    q: "Como funciona a combinação de mãos?",
+    a: "Depois da sua leitura, você manda um convite pelo WhatsApp. A outra pessoa tira a foto da palma dela e vocês dois veem, no mesmo link, a nota de compatibilidade no amor, no trabalho, na amizade ou em família. A combinação completa custa R$ 14,90: um paga e os dois leem.",
+  },
+  {
     q: "E se eu não gostar da leitura completa?",
     a: "Você pode pedir o dinheiro de volta em até 7 dias após a compra.",
   },
@@ -92,96 +80,35 @@ function Cta() {
   );
 }
 
-function Check({ ok }: { ok: boolean }) {
-  return (
-    <span aria-hidden className={`mt-0.5 w-5 flex-none font-semibold ${ok ? "text-ok" : "text-bad"}`}>
-      {ok ? "✓" : "✕"}
-    </span>
-  );
-}
-
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pb-16">
       <ResumeBanner />
-      <section className="grid items-center gap-6 pt-10 pb-14 md:grid-cols-[1.1fr_1fr] md:gap-10 md:pt-16">
+      <section className="grid items-center gap-10 pt-8 pb-14 md:grid-cols-[1.15fr_1fr] md:pt-16">
         <div>
-          <h1 className="font-serif text-[2.5rem] leading-[1.05] md:text-[3.6rem]">
-            Nenhuma mão tem as mesmas linhas que a sua.
+          <p className="text-sm tracking-wide text-gold">UM SINAL · LEITURA DE MÃO POR FOTO</p>
+          <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.04] md:text-[3.8rem]">
+            O que a sua mão diz sobre você?
           </h1>
-          <p className="mt-5 max-w-[48ch] text-lg text-muted">
-            A quiromancia lê essas linhas há milhares de anos. Fotografe a palma e receba uma leitura feita a partir
-            dos traços da sua mão, não um texto pronto. A prévia é grátis e sai em um minuto.
+          <p className="mt-5 max-w-[44ch] text-lg text-muted">
+            Tire uma foto da palma. Em um minuto, as suas linhas aparecem desenhadas na sua própria mão, e você lê o
+            que elas dizem.
           </p>
-          <div className="mt-8">
-            <Cta />
+          <div className="mt-7 max-w-md">
+            <StartForm />
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
               {TRUST.map((t) => (
                 <li key={t} className="flex gap-1.5">
-                  <span aria-hidden className="text-ok">✓</span>
+                  <span aria-hidden className="text-ok">
+                    ✓
+                  </span>
                   {t}
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <PalmArt className="mx-auto w-full max-w-[300px] md:max-w-[360px]" />
-      </section>
-
-      <section className="border-t border-line py-12">
-        <h2 className="font-serif text-3xl">Uma leitura das suas linhas</h2>
-        <p className="mt-3 max-w-[62ch] text-muted">
-          Toda leitura parte do que aparece na sua foto: comprimento, profundidade, curva e cruzamentos das linhas,
-          o formato da palma e o tamanho dos dedos. Cada traço é interpretado pela tradição da quiromancia e ligado
-          ao tema que você escolheu.
-        </p>
-
-        <figure className="mt-8 rounded-2xl border border-line bg-card p-5 md:p-7">
-          <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-serif text-xl">Exemplo de prévia, tema Carreira</span>
-            <span className="text-sm text-muted">Mão ilustrativa</span>
-          </figcaption>
-          <div className="mt-5 hidden grid-cols-2 gap-6 text-sm text-muted md:grid">
-            <span>O que aparece na mão</span>
-            <span>O que a tradição diz</span>
-          </div>
-          <ul className="mt-2 divide-y divide-line">
-            {EXAMPLE.map((e) => (
-              <li key={e.seen} className="grid gap-1 py-4 md:grid-cols-2 md:gap-6">
-                <span className="font-semibold">{e.seen}</span>
-                <span className="text-muted">{e.means}</span>
-              </li>
-            ))}
-          </ul>
-        </figure>
-
-        <dl className="mt-10 grid gap-x-10 gap-y-5 md:grid-cols-2">
-          {LINES.map((l) => (
-            <div key={l.t}>
-              <dt className="font-semibold">{l.t}</dt>
-              <dd className="mt-1 text-muted">{l.d}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="border-t border-line py-12">
-        <h2 className="font-serif text-3xl">Uma tradição de milhares de anos</h2>
-        <ol className="relative mt-8 grid gap-6 md:grid-cols-4 md:gap-4">
-          <span aria-hidden className="absolute top-[7px] right-0 left-0 hidden h-px bg-line md:block" />
-          <span aria-hidden className="absolute top-0 bottom-0 left-[7px] w-px bg-line md:hidden" />
-          {HISTORY.map((h) => (
-            <li key={h.when} className="relative pl-8 md:pt-8 md:pl-0">
-              <span
-                aria-hidden
-                className="absolute top-0 left-0 h-[15px] w-[15px] rounded-full border-2 border-gold bg-paper"
-              />
-              <p className="font-semibold">{h.when}</p>
-              <p className="mt-1 text-muted">{h.what}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 text-sm text-muted">Fonte: Encyclopaedia Britannica, verbete &ldquo;palmistry&rdquo;.</p>
+        <HeroDemo />
       </section>
 
       <section className="border-t border-line py-12">
@@ -199,22 +126,41 @@ export default function Home() {
         </ol>
       </section>
 
+      <section className="my-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a1830] to-[#4a2433] px-6 py-10 text-[#fff1cf] md:px-10">
+        <div className="grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
+          <div>
+            <p className="text-sm tracking-wide opacity-75">NOVO · COMBINAÇÃO DE MÃOS</p>
+            <h2 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">Será que as mãos de vocês combinam?</h2>
+            <p className="mt-3 max-w-[46ch] opacity-85">
+              Leia a sua mão e mande um convite pelo WhatsApp. A outra pessoa tira a foto da palma dela e vocês dois
+              veem a nota de compatibilidade: no amor, no trabalho, na amizade ou em família.
+            </p>
+            <div className="mt-6">
+              <Cta />
+            </div>
+          </div>
+          <div className="mx-auto text-center" aria-hidden>
+            <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border-[10px] border-[#e9b85c]/80">
+              <span className="font-serif text-5xl">83%</span>
+            </div>
+            <p className="mt-3 text-sm opacity-75">Ana + Pedro · no amor 💞</p>
+          </div>
+        </div>
+      </section>
+
       <section className="border-t border-line py-12">
-        <h2 className="font-serif text-3xl">O que a leitura é, e o que não é</h2>
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          <ul className="space-y-3">
-            {IS.map((t) => (
-              <li key={t} className="flex gap-2">
-                <Check ok />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <ul className="space-y-3">
-            {IS_NOT.map((t) => (
-              <li key={t} className="flex gap-2">
-                <Check ok={false} />
-                {t}
+        <h2 className="font-serif text-3xl">Uma leitura das suas linhas, não um texto pronto</h2>
+        <p className="mt-3 max-w-[65ch] text-muted">
+          Toda leitura parte do que aparece na sua foto: comprimento, profundidade, curva e cruzamentos das linhas, o
+          formato da palma e o tamanho dos dedos. Cada traço é interpretado pela tradição da quiromancia.
+        </p>
+        <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-card">
+          <p className="border-b border-line px-5 py-3 text-sm text-muted">Exemplo, tema Carreira</p>
+          <ul className="divide-y divide-line">
+            {EXAMPLE.map((e) => (
+              <li key={e.seen} className="grid gap-1 px-5 py-4 md:grid-cols-2 md:gap-6">
+                <span className="text-muted">{e.seen}</span>
+                <span>{e.means}</span>
               </li>
             ))}
           </ul>
@@ -223,18 +169,22 @@ export default function Home() {
 
       <section className="border-t border-line py-12">
         <h2 className="font-serif text-3xl">Preço sem surpresa</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-line bg-card p-6">
             <p className="text-muted">Prévia</p>
             <p className="mt-1 font-serif text-4xl">Grátis</p>
-            <p className="mt-3 text-muted">Um trecho da sua leitura, logo depois da foto.</p>
+            <p className="mt-3 text-muted">Uma revelação sobre você e os sinais que a sua mão guarda.</p>
+          </div>
+          <div className="rounded-2xl border-2 border-henna bg-card p-6">
+            <p className="text-muted">Leitura completa</p>
+            <p className="mt-1 font-serif text-4xl">R$ 9,90</p>
+            <p className="mt-1 text-sm font-semibold text-henna">Preço de lançamento</p>
+            <p className="mt-3 text-muted">Todos os sinais, as quatro linhas, a resposta à sua pergunta. Pagamento único no Pix.</p>
           </div>
           <div className="rounded-2xl border border-line bg-card p-6">
-            <p className="text-muted">Leitura completa</p>
+            <p className="text-muted">Combinação de mãos</p>
             <p className="mt-1 font-serif text-4xl">R$ 14,90</p>
-            <p className="mt-3 text-muted">
-              Pagamento único no Pix ou no cartão. Nada de teste grátis que vira cobrança depois.
-            </p>
+            <p className="mt-3 text-muted">Um paga e os dois leem, no mesmo link. Nada de assinatura escondida.</p>
           </div>
         </div>
       </section>
@@ -255,12 +205,11 @@ export default function Home() {
       </section>
 
       <section className="border-t border-line py-12 text-center">
-        <h2 className="font-serif text-3xl">Sua mão está aí. Faltam dois minutos.</h2>
-        <div className="mt-6">
-          <Cta />
+        <h2 className="font-serif text-3xl">Todo mundo pede um sinal. Aqui você recebe.</h2>
+        <div className="mx-auto mt-6 max-w-md text-left">
+          <StartForm />
         </div>
       </section>
-
       <footer className="border-t border-line pt-6 text-sm text-muted">
         Um Sinal oferece conteúdo de entretenimento e autoconhecimento. As leituras são escritas por inteligência
         artificial e não substituem orientação médica, psicológica, jurídica ou financeira.

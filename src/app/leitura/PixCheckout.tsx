@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { OPT_IN_LABEL, subscribe } from "@/components/EmailOptIn";
 
 export type PixOrder = { orderId: string; qrCode: string; qrCodeBase64: string; ticketUrl: string };
 
@@ -38,13 +39,14 @@ export function PixCheckout({
   onPaid,
   createUrl = "/api/pagamento",
   statusUrl = (id) => `/api/pagamento/${id}`,
-  price = "14,90",
+  price = "9,90",
   cta = "Desbloquear minha leitura",
   emailHint = "Para o comprovante e para receber uma cópia da sua leitura.",
   what = "a leitura",
 }: Props) {
   const statusUrlRef = useRef(statusUrl);
   const [email, setEmail] = useState("");
+  const [optIn, setOptIn] = useState(false);
   const [state, setState] = useState<State>(initialOrder ? { s: "waiting", order: initialOrder } : { s: "form" });
   const [copied, setCopied] = useState(false);
   const paidRef = useRef(false);
@@ -67,6 +69,7 @@ export function PixCheckout({
         setState({ s: "error", message: data?.error ?? "Não consegui gerar o Pix agora. Tente de novo." });
         return;
       }
+      if (optIn) void subscribe(email.trim(), "pagamento", typeof payload?.name === "string" ? payload.name : undefined);
       onOrderCreated(data as PixOrder);
       setState({ s: "waiting", order: data as PixOrder });
     } catch {
@@ -136,6 +139,10 @@ export function PixCheckout({
           className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-lg outline-none focus:border-henna"
         />
         <p className="mt-1 text-sm text-muted">{emailHint}</p>
+        <label className="mt-3 flex gap-2.5 text-sm">
+          <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 h-4 w-4 flex-none" />
+          <span className="text-muted">{OPT_IN_LABEL}</span>
+        </label>
         <button type="submit" className={`${btn} mt-4`} disabled={state.s === "creating" || !email.includes("@")}>
           {state.s === "creating" ? "Gerando o Pix…" : `${cta} · R$ ${price}`}
         </button>

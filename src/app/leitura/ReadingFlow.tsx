@@ -16,6 +16,8 @@ import { loadPending, storePending } from "@/lib/pending-order";
 import { AfterPayQuestion } from "./AfterPayQuestion";
 import { ComboInvite } from "./ComboInvite";
 import { Quiz, type QuizAnswers } from "./Quiz";
+import { EmailOptIn } from "@/components/EmailOptIn";
+import { START_NAME_KEY } from "@/components/StartForm";
 import { getSign, setSign, type SignName } from "@/lib/sign";
 
 type Answers = QuizAnswers;
@@ -93,6 +95,20 @@ export function ReadingFlow() {
     moment: null,
   });
   const [question, setQuestion] = useState<string | null>(null);
+  // Nome digitado na página inicial: o questionário começa na pergunta seguinte.
+  const [quizStart, setQuizStart] = useState<number | null>(null);
+  useEffect(() => {
+    let n: string | null = null;
+    try {
+      n = sessionStorage.getItem(START_NAME_KEY);
+    } catch {
+      // sem armazenamento
+    }
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (n) setAnswers((a) => ({ ...a, name: n }));
+    setQuizStart(n ? 1 : 0);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -257,10 +273,16 @@ export function ReadingFlow() {
 
   return (
     <div>
-      {step === "sobre" && (
+      {step === "sobre" && quizStart !== null && (
         <Quiz
           initial={answers}
+          startAt={quizStart}
           onDone={(a) => {
+            try {
+              sessionStorage.removeItem(START_NAME_KEY);
+            } catch {
+              // sem armazenamento
+            }
             setAnswers(a);
             setStep("foto");
           }}
@@ -402,6 +424,7 @@ export function ReadingFlow() {
                 stages={PREVIEW_STAGES}
                 stageMs={PREVIEW_MIN_MS / PREVIEW_STAGES.length}
                 askSign
+                optIn={{ name: answers.name.trim(), source: "espera-leitura" }}
                 visual={(line) =>
                   result.dataUrl && (
                     <MappedPalm
@@ -596,6 +619,9 @@ export function ReadingFlow() {
                 </div>
                 {full.status === "done" && (
                   <FullReadingView reading={full.data} question={question} />
+                )}
+                {full.status === "done" && (
+                  <EmailOptIn name={answers.name.trim()} source="resultado" />
                 )}
                 {result?.dataUrl && (
                   <div className="reveal-in" style={{ animationDelay: "6s" }}>

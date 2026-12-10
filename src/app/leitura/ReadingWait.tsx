@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { PalmDiagram, type LineId } from "@/components/PalmDiagram";
 import { SIGNS, getSign, setSign, type SignName } from "@/lib/sign";
+import { EmailOptIn } from "@/components/EmailOptIn";
 
 // Tela de espera enquanto a IA lê a mão: a mão da pessoa sendo lida, as etapas da leitura,
 // curiosidades de quiromancia e, na prévia, a pergunta do signo.
@@ -40,12 +41,15 @@ export function ReadingWait({
   stageMs,
   visual,
   askSign = false,
+  optIn,
 }: {
   stages: WaitStage[];
   stageMs: number;
   /** A mão da pessoa sendo lida; recebe a linha da etapa atual. Sem ela, mostra a mão ilustrada. */
   visual?: (line?: LineId) => ReactNode;
   askSign?: boolean;
+  /** Convite para o horóscopo do mês por e-mail durante a espera. */
+  optIn?: { name?: string; source: string };
 }) {
   const stage = useTicker(stages.length, stageMs, false);
   const fact = useTicker(FACTS.length, 6500, true);
@@ -72,6 +76,7 @@ export function ReadingWait({
       </ol>
 
       {askSign && <SignQuestion />}
+      {optIn && <EmailOptIn name={optIn.name} source={optIn.source} />}
 
       <div className="mt-4 rounded-2xl border border-line bg-card p-5">
         <p className="text-sm text-muted">Você sabia?</p>

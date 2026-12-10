@@ -5,7 +5,7 @@ import { redis, TTL_SECONDS } from "./store";
 // Combinação de mãos: a pessoa A convida a pessoa B pelo WhatsApp; as duas mãos são lidas e cruzadas.
 // Só ficam guardadas descrições em texto de cada mão (nunca a foto), por 30 dias.
 
-export const COMBO_PRICE = "19.90";
+export const COMBO_PRICE = "14.90";
 export const RELATIONS = ["Amor", "Trabalho", "Amizade", "Família"] as const;
 export type Relation = (typeof RELATIONS)[number];
 

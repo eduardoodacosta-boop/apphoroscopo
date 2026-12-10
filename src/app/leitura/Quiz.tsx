@@ -49,16 +49,19 @@ export function Quiz({
   onDone,
   steps = ALL_STEPS,
   outro,
+  startAt = 0,
 }: {
   initial: QuizAnswers;
   onDone: (a: QuizAnswers) => void;
   steps?: QuizStep[];
   /** Texto da tela final; sem ele, mostra o foco da leitura individual. */
   outro?: (a: QuizAnswers) => React.ReactNode;
+  /** Começa numa pergunta adiante (ex.: nome já digitado na página inicial). */
+  startAt?: number;
 }) {
   const TOTAL = steps.length;
   const [a, setA] = useState<QuizAnswers>(initial);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(startAt);
   const [day, setDay] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");

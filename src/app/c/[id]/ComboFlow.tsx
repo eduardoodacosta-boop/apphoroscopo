@@ -9,6 +9,7 @@ import { MappedPalm } from "@/app/leitura/MappedPalm";
 import { ReadingWait, type WaitStage } from "@/app/leitura/ReadingWait";
 import { PixCheckout, type PixOrder } from "@/app/leitura/PixCheckout";
 import { ShareInvite } from "@/components/ShareInvite";
+import { EmailOptIn } from "@/components/EmailOptIn";
 import { ScoreRing } from "./ScoreRing";
 import { Quiz, type QuizAnswers } from "@/app/leitura/Quiz";
 
@@ -200,6 +201,7 @@ export function ComboFlow() {
           <ReadingWait
             stages={stages(view.aName)}
             stageMs={MIN_MS / 5}
+            optIn={{ name: name.trim(), source: "convidado" }}
             visual={(line) => (
               <MappedPalm mode="scan" photo={check.dataUrl!} size={check.size} landmarks={check.landmarks} activeLine={line} />
             )}
@@ -347,7 +349,7 @@ export function ComboFlow() {
               <PixCheckout
                 createUrl={`/api/combinar/${id}/pagamento`}
                 statusUrl={(o) => `/api/combinar/${id}/pagamento/${o}`}
-                price="19,90"
+                price="14,90"
                 cta="Abrir a combinação completa"
                 emailHint="Para o comprovante e para receber a combinação."
                 what="a combinação"
@@ -375,6 +377,7 @@ export function ComboFlow() {
         </>
       )}
 
+      <EmailOptIn source="convidado" />
       <div className="mt-8 rounded-2xl border border-line bg-card p-5">
         <p className="font-semibold">E a sua mão sozinha, o que diz?</p>
         <p className="mt-1 text-muted">A leitura individual mostra os sinais só da sua palma.</p>

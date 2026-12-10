@@ -2,7 +2,9 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto
 
 // Pagamento por Pix via Orders API do Mercado Pago. Só roda no servidor (usa o Access Token).
 
-export const PRICE = "14.90";
+export const PRICE = "9.90";
+/** Preços anteriores ainda aceitos para pedidos já criados (Pix vale 30 min; pedidos ficam no aparelho 24 h). */
+export const LEGACY_PRICES: Record<string, string[]> = { "9.90": ["14.90"], "14.90": ["19.90"] };
 const API = process.env.MP_API_BASE ?? "https://api.mercadopago.com/v1/orders";
 
 export type PixOrder = {
@@ -83,7 +85,7 @@ export async function getOrder(orderId: string, amount: string = PRICE): Promise
   const paid =
     data.status === "processed" &&
     (data.status_detail === "accredited" || data.status_detail === "partially_refunded") &&
-    data.total_amount === amount;
+    (data.total_amount === amount || (LEGACY_PRICES[amount] ?? []).includes(data.total_amount));
   if (paid) return { state: "pago", ref, email };
   if (data.status_detail === "expired") return { state: "expirado", ref, email };
   if (data.status === "canceled" || data.status === "failed" || data.status === "refunded") return { state: "cancelado", ref, email };

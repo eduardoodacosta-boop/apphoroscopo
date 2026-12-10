@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ShareInvite } from "@/components/ShareInvite";
 import { RELATION_TEXT, rememberInvite } from "@/lib/combo-client";
+import { OPT_IN_LABEL, subscribe } from "@/components/EmailOptIn";
 
 const RELATIONS = ["Amor", "Trabalho", "Amizade", "Família"] as const;
 
@@ -24,6 +25,7 @@ export function ComboInvite({
   const [relation, setRelation] = useState<(typeof RELATIONS)[number] | null>(null);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [optIn, setOptIn] = useState(false);
   const [state, setState] = useState<{ s: "form" } | { s: "creating" } | { s: "ready"; id: string } | { s: "error"; m: string }>({
     s: "form",
   });
@@ -50,6 +52,7 @@ export function ComboInvite({
         return;
       }
       rememberInvite(data.id);
+      if (optIn && email.trim()) void subscribe(email.trim(), "convite", name);
       setState({ s: "ready", id: data.id });
     } catch {
       setState({ s: "error", m: "Sem conexão. Confira a internet e tente de novo." });
@@ -119,6 +122,12 @@ export function ComboInvite({
               className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-lg outline-none focus:border-henna"
             />
             <p className="mt-1 text-sm text-muted">Para receber a combinação quando ela for aberta.</p>
+            {email.includes("@") && (
+              <label className="mt-3 flex gap-2.5 text-sm">
+                <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 h-4 w-4 flex-none" />
+                <span className="text-muted">{OPT_IN_LABEL}</span>
+              </label>
+            )}
 
             <label className="mt-5 flex gap-3 text-sm">
               <input type="checkbox" className="mt-1 h-4 w-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
