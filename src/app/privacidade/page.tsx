@@ -39,6 +39,12 @@ export default function Privacidade() {
           reembolso. Os dados bancários ficam com o Mercado Pago e o seu banco; não temos acesso a eles.
         </li>
         <li>
+          <strong>Combinação de mãos (só se você usar):</strong> com a sua autorização, guardamos por 30 dias o primeiro
+          nome, a relação escolhida (amor, trabalho, amizade ou família), uma descrição em texto da sua mão (nunca a
+          foto), a prévia e o texto da combinação e, se você informar, o seu e-mail para receber o resultado. Quem tem o
+          link da combinação consegue vê-la. Depois de 30 dias, tudo é apagado automaticamente.
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> como endereço IP e tipo de navegador, registrados automaticamente pela
           hospedagem para segurança e funcionamento do site.
         </li>
@@ -59,6 +65,9 @@ export default function Privacidade() {
         </li>
         <li>
           <strong>Resend</strong> (Estados Unidos): envia os e-mails de confirmação e a cópia da leitura.
+        </li>
+        <li>
+          <strong>Upstash</strong> (servidores em São Paulo): guarda os dados da combinação de mãos por 30 dias.
         </li>
       </Ul>
       <p>

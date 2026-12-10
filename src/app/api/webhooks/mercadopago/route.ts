@@ -1,6 +1,12 @@
+import { after } from "next/server";
+import { COMBO_PRICE, markPaid } from "@/lib/combo";
+import { ensureComboFull } from "@/lib/combo-server";
 import { sendEmail } from "@/lib/email";
+import { storeEnabled } from "@/lib/store";
 import { getOrder, validWebhookSignature } from "@/lib/mercadopago";
 import { paidEmail } from "@/lib/reading-email";
+
+export const maxDuration = 120;
 
 // Aviso do Mercado Pago quando um pedido muda (evento "Order (Mercado Pago)").
 // Não confiamos no conteúdo do aviso: o estado é sempre conferido na API antes de qualquer ação.
@@ -32,6 +38,16 @@ export async function POST(request: Request) {
   if (type !== "order" || !dataId || !process.env.MP_ACCESS_TOKEN) return Response.json({ ok: true });
 
   const order = await getOrder(dataId);
+  // Pedido de combinação de mãos: confere com o preço dela, marca como paga e gera o texto.
+  if (order.ref?.startsWith("uc-")) {
+    const combo = await getOrder(dataId, COMBO_PRICE);
+    if (combo.state === "pago" && storeEnabled()) {
+      const id = order.ref.slice(3);
+      await markPaid(id, dataId, combo.email);
+      after(() => ensureComboFull(id));
+    }
+    return Response.json({ ok: true });
+  }
   if (order.state === "pago" && order.email) {
     const mail = paidEmail(dataId);
     await sendEmail({ to: order.email, ...mail, idempotencyKey: `pago-${dataId}` });

@@ -14,6 +14,7 @@ import { MappedPalm } from "./MappedPalm";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
 import { AfterPayQuestion } from "./AfterPayQuestion";
+import { ComboInvite } from "./ComboInvite";
 import { getSign, setSign, type Moment, type SignName } from "@/lib/sign";
 
 type Hand = "direita" | "esquerda";
@@ -672,6 +673,14 @@ export function ReadingFlow() {
                 </div>
                 {full.status === "done" && (
                   <FullReadingView reading={full.data} />
+                )}
+                {result?.dataUrl && (
+                  <div className="reveal-in" style={{ animationDelay: "6s" }}>
+                    <ComboInvite
+                      name={answers.name.trim()}
+                      photo={result.dataUrl}
+                    />
+                  </div>
                 )}
               </>
             )}

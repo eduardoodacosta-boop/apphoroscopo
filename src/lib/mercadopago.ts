@@ -27,7 +27,12 @@ export function paymentsEnabled() {
   return Boolean(token());
 }
 
-export async function createPixOrder(email: string, ref: string): Promise<PixOrder | { error: string }> {
+export async function createPixOrder(
+  email: string,
+  ref: string,
+  amount: string = PRICE,
+  description = "Um Sinal - leitura de mão completa",
+): Promise<PixOrder | { error: string }> {
   const res = await fetch(API, {
     method: "POST",
     headers: {
@@ -38,12 +43,12 @@ export async function createPixOrder(email: string, ref: string): Promise<PixOrd
     body: JSON.stringify({
       type: "online",
       processing_mode: "automatic",
-      total_amount: PRICE,
+      total_amount: amount,
       external_reference: ref,
-      description: "Um Sinal - leitura de mão completa",
+      description,
       payer: { email },
       transactions: {
-        payments: [{ amount: PRICE, payment_method: { id: "pix", type: "bank_transfer" }, expiration_time: "PT30M" }],
+        payments: [{ amount, payment_method: { id: "pix", type: "bank_transfer" }, expiration_time: "PT30M" }],
       },
     }),
   });
@@ -62,7 +67,7 @@ export async function createPixOrder(email: string, ref: string): Promise<PixOrd
 
 export type OrderInfo = { state: OrderState; ref: string | null; email: string | null };
 
-export async function getOrder(orderId: string): Promise<OrderInfo> {
+export async function getOrder(orderId: string, amount: string = PRICE): Promise<OrderInfo> {
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) return { state: "erro", ref: null, email: null };
   const res = await fetch(`${API}/${orderId}`, {
     headers: { Authorization: `Bearer ${token()}` },
@@ -78,7 +83,7 @@ export async function getOrder(orderId: string): Promise<OrderInfo> {
   const paid =
     data.status === "processed" &&
     (data.status_detail === "accredited" || data.status_detail === "partially_refunded") &&
-    data.total_amount === PRICE;
+    data.total_amount === amount;
   if (paid) return { state: "pago", ref, email };
   if (data.status_detail === "expired") return { state: "expirado", ref, email };
   if (data.status === "canceled" || data.status === "failed" || data.status === "refunded") return { state: "cancelado", ref, email };

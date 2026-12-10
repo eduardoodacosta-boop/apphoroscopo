@@ -35,7 +35,7 @@ export default function Termos() {
       <Ul>
         <li>A prévia é gratuita e não exige cadastro.</li>
         <li>
-          A leitura completa custa R$ 14,90, em pagamento único por Pix. Não há assinatura nem cobrança recorrente.
+          A leitura completa custa R$ 14,90 e a combinação de mãos completa custa R$ 19,90 (paga por uma das duas pessoas e liberada para as duas no mesmo link), sempre em pagamento único por Pix. Não há assinatura nem cobrança recorrente.
         </li>
         <li>
           A leitura completa é entregue na tela logo após a confirmação do pagamento. Guarde o texto (o botão

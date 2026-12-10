@@ -7,7 +7,8 @@ type Result = { ok: true; json: unknown; inTok: number; outTok: number } | { ok:
 export async function askClaudeJson(opts: {
   system: string;
   schema: Record<string, unknown>;
-  photoDataUrl: string;
+  /** Sem foto, a pergunta vai só em texto. */
+  photoDataUrl?: string;
   text: string;
   maxTokens: number;
   label: string;
@@ -23,11 +24,19 @@ export async function askClaudeJson(opts: {
         {
           role: "user",
           content: [
-            {
-              type: "image",
-              source: { type: "base64", media_type: "image/jpeg", data: opts.photoDataUrl.split(",", 2)[1] },
-            },
-            { type: "text", text: opts.text },
+            ...(opts.photoDataUrl
+              ? [
+                  {
+                    type: "image" as const,
+                    source: {
+                      type: "base64" as const,
+                      media_type: "image/jpeg" as const,
+                      data: opts.photoDataUrl.split(",", 2)[1],
+                    },
+                  },
+                ]
+              : []),
+            { type: "text" as const, text: opts.text },
           ],
         },
       ],

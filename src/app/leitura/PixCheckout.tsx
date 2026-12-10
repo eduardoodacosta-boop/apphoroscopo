@@ -5,8 +5,16 @@ import { useEffect, useRef, useState } from "react";
 export type PixOrder = { orderId: string; qrCode: string; qrCodeBase64: string; ticketUrl: string };
 
 type Props = {
-  /** Dados da leitura que o pagamento libera (nome, mão, tema e foto). */
-  payload: { name: string; hand: string | null; topic: string | null; photo: string };
+  /** Dados que o pagamento libera (na leitura: nome, mão, tema e foto). */
+  payload?: Record<string, unknown>;
+  /** Onde criar e consultar o Pix (padrão: leitura de mão individual). */
+  createUrl?: string;
+  statusUrl?: (orderId: string) => string;
+  price?: string;
+  cta?: string;
+  emailHint?: string;
+  /** O que abre sozinho depois do pagamento, ex.: "a leitura". */
+  what?: string;
   /** Pedido já criado, quando a pessoa volta para a página depois de sair para pagar. */
   initialOrder?: PixOrder | null;
   onOrderCreated: (order: PixOrder) => void;
@@ -23,7 +31,19 @@ type State =
 const POLL_MS = 4000;
 const MAX_WAIT_MS = 31 * 60 * 1000;
 
-export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: Props) {
+export function PixCheckout({
+  payload,
+  initialOrder,
+  onOrderCreated,
+  onPaid,
+  createUrl = "/api/pagamento",
+  statusUrl = (id) => `/api/pagamento/${id}`,
+  price = "14,90",
+  cta = "Desbloquear minha leitura",
+  emailHint = "Para o comprovante e para receber uma cópia da sua leitura.",
+  what = "a leitura",
+}: Props) {
+  const statusUrlRef = useRef(statusUrl);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>(initialOrder ? { s: "waiting", order: initialOrder } : { s: "form" });
   const [copied, setCopied] = useState(false);
@@ -37,7 +57,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
     e.preventDefault();
     setState({ s: "creating" });
     try {
-      const res = await fetch("/api/pagamento", {
+      const res = await fetch(createUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, email: email.trim() }),
@@ -63,7 +83,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
     async function tick() {
       if (stop || paidRef.current) return;
       try {
-        const res = await fetch(`/api/pagamento/${orderId}`, { cache: "no-store" });
+        const res = await fetch(statusUrlRef.current(orderId!), { cache: "no-store" });
         const data = await res.json().catch(() => null);
         if (data?.state === "pago") {
           paidRef.current = true;
@@ -115,9 +135,9 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
           onChange={(e) => setEmail(e.target.value)}
           className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-lg outline-none focus:border-henna"
         />
-        <p className="mt-1 text-sm text-muted">Para o comprovante e para receber uma cópia da sua leitura.</p>
+        <p className="mt-1 text-sm text-muted">{emailHint}</p>
         <button type="submit" className={`${btn} mt-4`} disabled={state.s === "creating" || !email.includes("@")}>
-          {state.s === "creating" ? "Gerando o Pix…" : "Desbloquear minha leitura · R$ 14,90"}
+          {state.s === "creating" ? "Gerando o Pix…" : `${cta} · R$ ${price}`}
         </button>
         <p className="mt-2 text-center text-sm text-muted">
           Pagamento único. Sem assinatura. Ao pagar, você concorda com os{" "}
@@ -155,11 +175,11 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
   const { order } = state;
   return (
     <div className="mt-5" aria-live="polite">
-      <p className="font-semibold">Pague R$ 14,90 no app do seu banco</p>
+      <p className="font-semibold">Pague R$ {price} no app do seu banco</p>
       <ol className="mt-2 space-y-1 text-muted">
         <li>1. Toque em &ldquo;Copiar código Pix&rdquo;.</li>
         <li>2. No app do banco, escolha Pix Copia e Cola e cole.</li>
-        <li>3. Volte para esta página: a leitura abre sozinha.</li>
+        <li>3. Volte para esta página: {what} abre sozinha.</li>
       </ol>
       <p className="mt-3 rounded-xl border border-line bg-paper px-4 py-3 text-sm text-muted">
         No app do banco, o recebedor aparece com o nome oficial da empresa responsável pela Um Sinal, CNPJ{" "}
@@ -185,7 +205,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
       </p>
       <p className="mt-2 text-center text-xs text-muted">O código vale por 30 minutos.</p>
       <p className="mt-4 text-center text-xs text-muted">
-        Pode fechar esta página: ao voltar neste celular, a leitura continua daqui. Algum problema? Escreva para
+        Pode fechar esta página: ao voltar neste celular, {what} continua daqui. Algum problema? Escreva para
         contato@umsinal.com.br com o pedido <span className="font-mono">{order.orderId}</span>.
       </p>
     </div>
