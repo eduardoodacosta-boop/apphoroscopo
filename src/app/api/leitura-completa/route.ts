@@ -9,6 +9,8 @@ import {
 } from "@/lib/full-reading";
 import { getOrder, readingRef } from "@/lib/mercadopago";
 import { parseInput } from "@/lib/reading";
+import { sendEmail } from "@/lib/email";
+import { readingEmail } from "@/lib/reading-email";
 
 export const maxDuration = 120;
 
@@ -56,5 +58,11 @@ export async function POST(request: Request) {
   }
   const full = toFullReading(r.json);
   if (!full) return Response.json({ error: "A leitura não saiu como devia. Tente de novo." }, { status: 502 });
+
+  // Uma cópia da leitura vai para o e-mail informado no Pix (no máximo uma por pedido).
+  if (order.email) {
+    const mail = readingEmail(parsed.value.name, full);
+    await sendEmail({ to: order.email, ...mail, idempotencyKey: `leitura-${orderId}` });
+  }
   return Response.json(full);
 }

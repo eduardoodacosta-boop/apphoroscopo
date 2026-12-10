@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 // Pagamento por Pix via Orders API do Mercado Pago. Só roda no servidor (usa o Access Token).
 
@@ -60,8 +60,10 @@ export async function createPixOrder(email: string, ref: string): Promise<PixOrd
   return { orderId: data.id, qrCode: pm.qr_code, qrCodeBase64: pm.qr_code_base64 ?? "", ticketUrl: pm.ticket_url ?? "" };
 }
 
-export async function getOrder(orderId: string): Promise<{ state: OrderState; ref: string | null }> {
-  if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) return { state: "erro", ref: null };
+export type OrderInfo = { state: OrderState; ref: string | null; email: string | null };
+
+export async function getOrder(orderId: string): Promise<OrderInfo> {
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) return { state: "erro", ref: null, email: null };
   const res = await fetch(`${API}/${orderId}`, {
     headers: { Authorization: `Bearer ${token()}` },
     cache: "no-store",
@@ -69,19 +71,44 @@ export async function getOrder(orderId: string): Promise<{ state: OrderState; re
   const data = await res.json().catch(() => null);
   if (!res.ok || !data) {
     console.error("mp consultar pedido", res.status);
-    return { state: "erro", ref: null };
+    return { state: "erro", ref: null, email: null };
   }
   const ref = typeof data.external_reference === "string" ? data.external_reference : null;
+  const email = validEmail(data.payer?.email) ? data.payer.email : null;
   const paid =
     data.status === "processed" &&
     (data.status_detail === "accredited" || data.status_detail === "partially_refunded") &&
     data.total_amount === PRICE;
-  if (paid) return { state: "pago", ref };
-  if (data.status_detail === "expired") return { state: "expirado", ref };
-  if (data.status === "canceled" || data.status === "failed" || data.status === "refunded") return { state: "cancelado", ref };
-  return { state: "pendente", ref };
+  if (paid) return { state: "pago", ref, email };
+  if (data.status_detail === "expired") return { state: "expirado", ref, email };
+  if (data.status === "canceled" || data.status === "failed" || data.status === "refunded") return { state: "cancelado", ref, email };
+  return { state: "pendente", ref, email };
 }
 
 export function validEmail(v: unknown): v is string {
   return typeof v === "string" && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+}
+
+/**
+ * Confere a assinatura do webhook (x-signature = "ts=...,v1=..."):
+ * HMAC-SHA256 do texto "id:{data.id};request-id:{x-request-id};ts:{ts};" com a assinatura secreta.
+ */
+export function validWebhookSignature(sigHeader: string | null, requestId: string | null, dataId: string, secret: string) {
+  if (!sigHeader || !dataId) return false;
+  const parts = Object.fromEntries(
+    sigHeader.split(",").map((kv) => kv.trim().split("=", 2) as [string, string]),
+  );
+  const ts = parts.ts;
+  const v1 = parts.v1;
+  if (!ts || !v1 || !/^[0-9a-f]{64}$/i.test(v1)) return false;
+  const expected = Buffer.from(v1.toLowerCase(), "hex");
+  // O Mercado Pago orienta usar o id em minúsculas; aceitamos as duas formas.
+  for (const id of new Set([dataId.toLowerCase(), dataId])) {
+    let manifest = `id:${id};`;
+    if (requestId) manifest += `request-id:${requestId};`;
+    manifest += `ts:${ts};`;
+    const got = createHmac("sha256", secret).update(manifest).digest();
+    if (got.length === expected.length && timingSafeEqual(got, expected)) return true;
+  }
+  return false;
 }

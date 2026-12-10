@@ -1,0 +1,41 @@
+import { sendEmail } from "@/lib/email";
+import { getOrder, validWebhookSignature } from "@/lib/mercadopago";
+import { paidEmail } from "@/lib/reading-email";
+
+// Aviso do Mercado Pago quando um pedido muda (evento "Order (Mercado Pago)").
+// Não confiamos no conteúdo do aviso: o estado é sempre conferido na API antes de qualquer ação.
+export async function POST(request: Request) {
+  const url = new URL(request.url);
+  let body: { type?: string; action?: string; data?: { id?: unknown } } = {};
+  try {
+    body = await request.json();
+  } catch {
+    /* corpo vazio: usamos só a URL */
+  }
+  const dataId = url.searchParams.get("data.id") ?? (typeof body.data?.id === "string" ? body.data.id : "");
+  const type = url.searchParams.get("type") ?? body.type;
+
+  const secret = process.env.MP_WEBHOOK_SECRET?.trim();
+  if (secret) {
+    const ok = validWebhookSignature(
+      request.headers.get("x-signature"),
+      request.headers.get("x-request-id"),
+      dataId,
+      secret,
+    );
+    if (!ok) {
+      console.warn("webhook mp: assinatura inválida", dataId);
+      return Response.json({ ok: false }, { status: 401 });
+    }
+  }
+
+  if (type !== "order" || !dataId || !process.env.MP_ACCESS_TOKEN) return Response.json({ ok: true });
+
+  const order = await getOrder(dataId);
+  if (order.state === "pago" && order.email) {
+    const mail = paidEmail(dataId);
+    await sendEmail({ to: order.email, ...mail, idempotencyKey: `pago-${dataId}` });
+  }
+  // Responder 200 rápido: o Mercado Pago reenvia a cada 15 min se não receber.
+  return Response.json({ ok: true });
+}

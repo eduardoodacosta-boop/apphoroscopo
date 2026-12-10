@@ -31,7 +31,8 @@ export default function Privacidade() {
         </li>
         <li>
           <strong>E-mail:</strong> informado no pagamento, é enviado ao Mercado Pago para o comprovante e a identificação
-          do pagamento. Não usamos esse e-mail para propaganda.
+          do pagamento. Também usamos esse e-mail para mandar a confirmação do pagamento e uma cópia da sua leitura
+          completa. Não usamos esse e-mail para propaganda.
         </li>
         <li>
           <strong>Dados do pagamento:</strong> número e situação do pedido, para liberar a leitura e atender pedidos de
@@ -56,9 +57,12 @@ export default function Privacidade() {
         <li>
           <strong>Vercel</strong> (Estados Unidos): hospeda o site.
         </li>
+        <li>
+          <strong>Resend</strong> (Estados Unidos): envia os e-mails de confirmação e a cópia da leitura.
+        </li>
       </Ul>
       <p>
-        Como dois desses fornecedores ficam nos Estados Unidos, há transferência internacional de dados, feita apenas
+        Como alguns desses fornecedores ficam nos Estados Unidos, há transferência internacional de dados, feita apenas
         para prestar o serviço que você pediu (LGPD, art. 33).
       </p>
 
