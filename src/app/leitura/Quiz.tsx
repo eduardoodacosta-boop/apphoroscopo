@@ -50,6 +50,12 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  // Ano mais recente da lista (13 anos atrás), calculado no navegador.
+  const [maxYear, setMaxYear] = useState(2013);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMaxYear(new Date().getFullYear() - 13);
+  }, []);
   const first = a.name.trim().split(" ")[0] || "";
 
   useEffect(() => {
@@ -63,7 +69,7 @@ export function Quiz({ initial, onDone }: { initial: QuizAnswers; onDone: (a: Qu
   };
 
   const dateSign = day && month ? signFromDate(Number(month), Number(day)) : null;
-  const years = Array.from({ length: 90 }, (_, k) => new Date().getFullYear() - 13 - k);
+  const years = Array.from({ length: 90 }, (_, k) => maxYear - k);
 
   const H = (children: React.ReactNode) => (
     <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl leading-tight outline-none">
