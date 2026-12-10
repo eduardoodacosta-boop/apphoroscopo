@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ResumeBanner } from "@/components/ResumeBanner";
-import { HeroDemo } from "@/components/HeroDemo";
+import { PalmArt } from "@/components/PalmArt";
 import { StartForm } from "@/components/StartForm";
 
 const TRUST = ["Grátis para começar", "Sem cadastro", "Foto apagada depois da leitura"];
@@ -108,7 +108,7 @@ export default function Home() {
             </ul>
           </div>
         </div>
-        <HeroDemo />
+        <PalmArt className="mx-auto w-full max-w-[300px] md:max-w-[360px]" />
       </section>
 
       <section className="border-t border-line py-12">
