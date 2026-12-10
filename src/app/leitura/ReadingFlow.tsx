@@ -118,8 +118,6 @@ export function ReadingFlow() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [reading, setReading] = useState<Reading>({ status: "idle" });
   const [full, setFull] = useState<Full>({ status: "locked" });
-  const [showCode, setShowCode] = useState(false);
-  const [code, setCode] = useState("");
   const [pendingOrder, setPendingOrder] = useState<PixOrder | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -190,7 +188,7 @@ export function ReadingFlow() {
     }
   }
 
-  async function requestFull(auth: { access?: string; orderId?: string }) {
+  async function requestFull(auth: { orderId: string }) {
     if (!result?.dataUrl || reading.status !== "done") return;
     setFull({ status: "loading" });
     try {
@@ -433,43 +431,6 @@ export function ReadingFlow() {
                       >
                         Tentar abrir a leitura de novo
                       </button>
-                    )}
-                    {!showCode ? (
-                      <button
-                        type="button"
-                        className="mt-4 w-full text-center text-sm text-muted underline"
-                        onClick={() => setShowCode(true)}
-                      >
-                        Tenho um código de teste
-                      </button>
-                    ) : (
-                      <form
-                        className="mt-4 flex gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          void requestFull({ access: code });
-                        }}
-                      >
-                        <label htmlFor="codigo" className="sr-only">
-                          Código de teste
-                        </label>
-                        <input
-                          id="codigo"
-                          value={code}
-                          onChange={(e) => setCode(e.target.value)}
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                          placeholder="Código de teste"
-                          className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-4 py-3 outline-none focus:border-henna"
-                        />
-                        <button
-                          type="submit"
-                          disabled={!code.trim() || full.status === "loading"}
-                          className="rounded-xl bg-ink px-4 py-3 font-semibold text-paper disabled:opacity-40"
-                        >
-                          Liberar
-                        </button>
-                      </form>
                     )}
                     {full.status === "loading" && (
                       <>

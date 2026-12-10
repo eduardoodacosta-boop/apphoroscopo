@@ -121,7 +121,3 @@ export function toFullReading(raw: unknown): FullReading | null {
   if (!full.title || full.sections.length < 4 || full.topic.length === 0) return null;
   return full;
 }
-
-// Enquanto o pagamento não existe, a leitura completa é liberada só com este código.
-// Trocar pela verificação do pagamento no Mercado Pago.
-export const TEST_ACCESS_CODE = "lua-cheia-27";
