@@ -271,7 +271,7 @@ export default function Home() {
           <Link href="/privacidade" className="underline">
             Política de privacidade
           </Link>
-          <a href="mailto:umsinal.app@gmail.com" className="underline">
+          <a href="mailto:contato@umsinal.com.br" className="underline">
             Contato
           </a>
           <span>CNPJ 70.538.690/0001-12</span>

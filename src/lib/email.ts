@@ -3,7 +3,7 @@
 
 export const SITE = "https://www.umsinal.com.br";
 const FROM = process.env.EMAIL_FROM ?? "Um Sinal <leitura@umsinal.com.br>";
-const REPLY_TO = process.env.EMAIL_REPLY_TO ?? "umsinal.app@gmail.com";
+const REPLY_TO = process.env.EMAIL_REPLY_TO ?? "contato@umsinal.com.br";
 
 export function emailEnabled() {
   return Boolean(process.env.RESEND_API_KEY?.trim());

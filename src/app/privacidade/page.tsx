@@ -9,7 +9,7 @@ export default function Privacidade() {
       <p>
         Esta política explica como o Um Sinal trata seus dados pessoais, de acordo com a Lei Geral de Proteção de Dados
         (LGPD, Lei 13.709/2018). O controlador dos dados é a empresa inscrita no CNPJ 70.538.690/0001-12. Para qualquer
-        assunto sobre seus dados, escreva para umsinal.app@gmail.com.
+        assunto sobre seus dados, escreva para contato@umsinal.com.br.
       </p>
 
       <H2>Resumo</H2>
@@ -86,7 +86,7 @@ export default function Privacidade() {
       <p>
         Você pode pedir a confirmação de que tratamos seus dados, o acesso, a correção, a exclusão, a portabilidade e
         informações sobre compartilhamento, além de revogar o consentimento a qualquer momento (LGPD, art. 18). Escreva
-        para umsinal.app@gmail.com; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de
+        para contato@umsinal.com.br; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de
         Proteção de Dados (ANPD).
       </p>
 

@@ -10,7 +10,7 @@ export default function Termos() {
       <p>
         Estes termos valem para o uso do site Um Sinal, oferecido pela empresa inscrita no CNPJ 70.538.690/0001-12
         (&ldquo;Um Sinal&rdquo;, &ldquo;nós&rdquo;). Ao usar o site ou comprar uma leitura, você concorda com eles.
-        Contato: umsinal.app@gmail.com.
+        Contato: contato@umsinal.com.br.
       </p>
 
       <H2>1. O que é o Um Sinal</H2>
@@ -44,7 +44,7 @@ export default function Termos() {
         </li>
         <li>
           Se a página fechar durante o pagamento, a leitura pode ser retomada no mesmo aparelho por até 24 horas. Em
-          caso de problema, escreva para umsinal.app@gmail.com informando o número do pedido.
+          caso de problema, escreva para contato@umsinal.com.br informando o número do pedido.
         </li>
       </Ul>
 
@@ -57,7 +57,7 @@ export default function Termos() {
       <H2>5. Arrependimento e reembolso</H2>
       <p>
         Você pode pedir o reembolso integral em até 7 dias após a compra, sem precisar justificar, escrevendo para
-        umsinal.app@gmail.com com o número do pedido. Também reembolsamos quando, por falha nossa, a leitura paga não for
+        contato@umsinal.com.br com o número do pedido. Também reembolsamos quando, por falha nossa, a leitura paga não for
         entregue. O valor volta pelo mesmo meio de pagamento.
       </p>
 

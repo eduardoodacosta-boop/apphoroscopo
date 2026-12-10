@@ -115,7 +115,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
           onChange={(e) => setEmail(e.target.value)}
           className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-lg outline-none focus:border-henna"
         />
-        <p className="mt-1 text-sm text-muted">Para o comprovante do pagamento.</p>
+        <p className="mt-1 text-sm text-muted">Para o comprovante e para receber uma cópia da sua leitura.</p>
         <button type="submit" className={`${btn} mt-4`} disabled={state.s === "creating" || !email.includes("@")}>
           {state.s === "creating" ? "Gerando o Pix…" : "Desbloquear minha leitura · R$ 14,90"}
         </button>
@@ -186,7 +186,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
       <p className="mt-2 text-center text-xs text-muted">O código vale por 30 minutos.</p>
       <p className="mt-4 text-center text-xs text-muted">
         Pode fechar esta página: ao voltar neste celular, a leitura continua daqui. Algum problema? Escreva para
-        umsinal.app@gmail.com com o pedido <span className="font-mono">{order.orderId}</span>.
+        contato@umsinal.com.br com o pedido <span className="font-mono">{order.orderId}</span>.
       </p>
     </div>
   );
