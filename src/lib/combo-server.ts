@@ -27,7 +27,7 @@ export async function ensureComboFull(id: string): Promise<Combo | null> {
       system: FULL_SYSTEM,
       schema: FULL_SCHEMA,
       text: fullUserText(c),
-      maxTokens: 5000,
+      maxTokens: 7000,
       label: "combinacao-completa",
     });
     const full = r.ok ? toFull(r.json) : null;

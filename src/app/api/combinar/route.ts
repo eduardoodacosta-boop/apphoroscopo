@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     schema: PROFILE_SCHEMA,
     photoDataUrl: body.photo,
     text: `Nome: ${name}. Descreva esta mão.`,
-    maxTokens: 900,
+    maxTokens: 2500,
     label: "combinacao-perfil",
   });
   const j = r.ok ? (r.json as { isPalm?: boolean; problem?: string; profile?: string } | null) : null;

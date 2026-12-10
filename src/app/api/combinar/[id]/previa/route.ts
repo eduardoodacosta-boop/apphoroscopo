@@ -44,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       `Mão de ${c.a.name}: ${c.a.profile}`,
       `Pessoa 2 (a mão desta foto): ${name}`,
     ].join("\n"),
-    maxTokens: 1600,
+    maxTokens: 3500,
     label: "combinacao-previa",
   });
   const p = r.ok ? toPreview(r.json) : null;
