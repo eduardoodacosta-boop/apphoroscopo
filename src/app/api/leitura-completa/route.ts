@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     schema: FULL_SCHEMA,
     photoDataUrl: parsed.value.photo,
     text: fullUserText(parsed.value, preview, parseSign(body.sign)),
-    maxTokens: 4000,
+    maxTokens: 6000,
     label: "leitura-completa",
   });
   if (!r.ok) {

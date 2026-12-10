@@ -15,6 +15,10 @@ export type CheckResult = {
   problems: string[];
   /** Foto redimensionada em JPEG, pronta para a leitura. */
   dataUrl?: string;
+  /** Largura e altura da foto em dataUrl, em pixels. */
+  size?: { w: number; h: number };
+  /** Os 21 pontos da mão detectada (0 a 1), para desenhar as linhas sobre a foto. */
+  landmarks?: { x: number; y: number }[];
   /** false quando o detector de mão não carregou e só a qualidade da imagem foi conferida. */
   handChecked: boolean;
 };
@@ -79,15 +83,19 @@ export async function checkPalmPhoto(file: File): Promise<CheckResult> {
   bitmap.close();
 
   const detector = await preloadDetector();
+  let landmarks: { x: number; y: number }[] | undefined;
   if (detector) {
     const result = detector.detect(full.canvas);
     problems.push(...handProblems(result.landmarks));
+    if (result.landmarks.length === 1) landmarks = result.landmarks[0].map(({ x, y }) => ({ x, y }));
   }
 
   return {
     ok: problems.length === 0,
     problems,
     dataUrl: full.canvas.toDataURL("image/jpeg", 0.85),
+    size: { w: full.canvas.width, h: full.canvas.height },
+    landmarks,
     handChecked: detector !== null,
   };
 }

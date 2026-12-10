@@ -117,7 +117,7 @@ export function PixCheckout({ payload, initialOrder, onOrderCreated, onPaid }: P
         />
         <p className="mt-1 text-sm text-muted">Para o comprovante do pagamento.</p>
         <button type="submit" className={`${btn} mt-4`} disabled={state.s === "creating" || !email.includes("@")}>
-          {state.s === "creating" ? "Gerando o Pix…" : "Pagar R$ 14,90 com Pix"}
+          {state.s === "creating" ? "Gerando o Pix…" : "Desbloquear minha leitura · R$ 14,90"}
         </button>
         <p className="mt-2 text-center text-sm text-muted">
           Pagamento único. Sem assinatura. Ao pagar, você concorda com os{" "}

@@ -16,8 +16,14 @@ export type Preview = {
   isPalm: boolean;
   problem: string;
   title: string;
-  paragraphs: string[];
-  teaser: string[];
+  /** A revelação: um insight específico e surpreendente, 2 a 3 frases. */
+  hook: string;
+  /** Frase que começa a próxima revelação e para no meio. */
+  cliffhanger: string;
+  /** Quantos sinais a leitura completa cobre ao todo (inclui o revelado). */
+  signsTotal: number;
+  /** Títulos dos sinais bloqueados; a leitura completa responde cada um. */
+  locked: string[];
 };
 
 export const MAX_PHOTO_CHARS = 3_000_000;
@@ -53,18 +59,19 @@ Escreva em português do Brasil, com calor e clareza, como uma quiromante experi
 Antes de tudo, confira a imagem:
 - Se não for a palma de uma mão humana, aberta e de frente (por exemplo: dorso da mão, mão fechada, objeto, rosto, desenho, várias mãos), marque isPalm = false e explique em uma frase curta e gentil como tirar uma foto melhor. Deixe os outros campos vazios.
 
-Se for uma palma, escreva a PRÉVIA grátis da leitura:
-- Baseie-se no que dá para ver de fato na foto: comprimento, profundidade, curvatura e cruzamentos das linhas do coração, da cabeça e da vida; formato da mão e dos dedos. Cite 2 ou 3 detalhes visíveis, para a pessoa sentir que a leitura é da mão dela.
-- Use a tradição da quiromancia para interpretar, ligando ao tema que a pessoa escolheu.
+Se for uma palma, escreva a PRÉVIA grátis. O objetivo dela é um só: a pessoa sentir que a mão dela foi lida de verdade e ficar com muita vontade de ler o resto.
+- Escolha UM traço visível e marcante desta mão (comprimento, curva, profundidade, um cruzamento, o formato da palma ou dos dedos) e transforme em uma revelação específica, surpreendente e acolhedora sobre a pessoa, ligada ao tema escolhido. Nada genérico que serviria para qualquer mão.
 - Trate a pessoa pelo primeiro nome uma vez.
-- Lembre que, na tradição, a mão dominante mostra o que a pessoa construiu até aqui.
+- Na tradição, a mão dominante mostra o que a pessoa construiu até aqui.
 
 ${RULES}
 
 Formato da resposta (JSON):
-- title: uma frase curta e marcante sobre a mão, até 8 palavras.
-- paragraphs: 3 parágrafos de 2 a 4 frases cada (1º: o que a mão mostra à primeira vista; 2º: a linha do coração ou da cabeça, conforme o tema; 3º: uma reflexão útil sobre o tema escolhido).
-- teaser: 3 itens curtos (até 10 palavras cada) do que a leitura completa aprofunda, específicos para esta mão e este tema.`;
+- title: frase curta e marcante sobre esta mão, até 8 palavras. Nada de clichê.
+- hook: a revelação, em 2 a 3 frases curtas. Comece pelo que se vê na mão ("Sua linha da cabeça desce em curva…") e termine no que isso diz sobre a pessoa.
+- cliffhanger: UMA frase que começa a revelação seguinte, sobre o tema escolhido, e para no meio, sem concluir, terminando em "…". Ela precisa deixar uma pergunta aberta. Exemplo de forma: "E tem um detalhe perto do seu dedo de Júpiter que muda tudo sobre o seu próximo passo na carreira: ele indica que…".
+- signsTotal: número inteiro entre 6 e 8: quantos sinais a leitura completa cobre ao todo, contando o já revelado.
+- locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento) e despertando curiosidade, como "O que a curva da sua linha do coração diz sobre o próximo amor". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.`;
 
 export const PREVIEW_SCHEMA = {
   type: "object",
@@ -72,10 +79,12 @@ export const PREVIEW_SCHEMA = {
     isPalm: { type: "boolean", description: "true se a imagem mostra uma palma humana aberta e de frente" },
     problem: { type: "string", description: "Se isPalm for false: como tirar uma foto melhor. Senão, vazio." },
     title: { type: "string" },
-    paragraphs: { type: "array", items: { type: "string" } },
-    teaser: { type: "array", items: { type: "string" } },
+    hook: { type: "string" },
+    cliffhanger: { type: "string" },
+    signsTotal: { type: "integer" },
+    locked: { type: "array", items: { type: "string" } },
   },
-  required: ["isPalm", "problem", "title", "paragraphs", "teaser"],
+  required: ["isPalm", "problem", "title", "hook", "cliffhanger", "signsTotal", "locked"],
   additionalProperties: false,
 } as const;
 
@@ -87,15 +96,18 @@ export function userText(input: ReadingInput) {
 export function toPreview(raw: unknown): Preview | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.trim() !== "") : []);
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const locked = (Array.isArray(r.locked) ? r.locked.map(str).filter(Boolean) : []).slice(0, 7);
   const p: Preview = {
     isPalm: r.isPalm === true,
-    problem: typeof r.problem === "string" ? r.problem.trim() : "",
-    title: typeof r.title === "string" ? r.title.trim() : "",
-    paragraphs: strings(r.paragraphs).slice(0, 4),
-    teaser: strings(r.teaser).slice(0, 4),
+    problem: str(r.problem),
+    title: str(r.title),
+    hook: str(r.hook),
+    cliffhanger: str(r.cliffhanger),
+    signsTotal: locked.length + 1,
+    locked,
   };
-  if (p.isPalm && (!p.title || p.paragraphs.length < 2)) return null;
+  if (p.isPalm && (!p.title || !p.hook || locked.length < 3)) return null;
   if (!p.isPalm && !p.problem) p.problem = "Não consegui ver bem a palma. Tente de novo com a mão aberta, de frente e com boa luz.";
   return p;
 }

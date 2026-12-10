@@ -18,6 +18,7 @@ function asText(r: FullReading) {
     r.title,
     "",
     r.intro,
+    ...r.signs.flatMap((g, i) => ["", `${i + 1}. ${g.title}`, g.text]),
     ...r.sections.flatMap((s) => [
       "",
       s.heading.toUpperCase(),
@@ -52,6 +53,25 @@ export function FullReadingView({ reading }: { reading: FullReading }) {
         {reading.title}
       </h2>
       <p className="mt-4 text-lg leading-relaxed">{reading.intro}</p>
+
+      {reading.signs.length > 0 && (
+        <section className="mt-10 border-t border-line pt-6">
+          <h3 className="font-serif text-2xl">Os sinais da sua mão</h3>
+          <ol className="mt-4 space-y-6">
+            {reading.signs.map((g, i) => (
+              <li key={g.title} className="flex gap-3">
+                <span aria-hidden className="mt-1 font-serif text-xl text-gold">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="font-semibold">{g.title}</p>
+                  <p className="mt-1 text-lg leading-relaxed">{g.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {reading.sections.map((s) => {
         const line = lineFor(s.heading);
