@@ -56,14 +56,20 @@ export function MappedPalm({
   landmarks,
   mode = "reveal",
   activeLine,
+  lines: givenLines,
+  caption,
 }: {
   photo: string;
   size?: { w: number; h: number };
   landmarks?: P[];
   mode?: "scan" | "reveal";
   activeLine?: LineKey;
+  /** Traçados prontos (ex.: demonstração da página inicial); sem eles, saem dos pontos da mão. */
+  lines?: PalmLines;
+  caption?: string | null;
 }) {
-  const lines = useMemo(() => (size ? palmLines(landmarks, size.w, size.h) : null), [landmarks, size]);
+  const computed = useMemo(() => (size ? palmLines(landmarks, size.w, size.h) : null), [landmarks, size]);
+  const lines = givenLines ?? computed;
 
   if (!lines || !size || !landmarks) {
     return (
@@ -76,7 +82,7 @@ export function MappedPalm({
   return mode === "scan" ? (
     <ScanView photo={photo} size={size} landmarks={landmarks} lines={lines} activeLine={activeLine} />
   ) : (
-    <RevealView photo={photo} size={size} landmarks={landmarks} lines={lines} />
+    <RevealView photo={photo} size={size} landmarks={landmarks} lines={lines} caption={caption} />
   );
 }
 
@@ -154,7 +160,7 @@ function ScanView({ photo, size, landmarks, lines, activeLine }: ViewProps & { a
 }
 
 /** O resultado: as quatro linhas traçadas em luz, uma a uma, com o nome de cada uma no fim. */
-function RevealView({ photo, size, landmarks, lines }: ViewProps) {
+function RevealView({ photo, size, landmarks, lines, caption }: ViewProps & { caption?: string | null }) {
   const uid = useId().replace(/:/g, "");
   const reduced = useReducedMotion();
   const unit = Math.max(size.w, size.h) / 160;
@@ -363,8 +369,9 @@ function RevealView({ photo, size, landmarks, lines }: ViewProps) {
             );
           })}
       </svg>
+      {caption !== null && (
       <figcaption className="flex items-center justify-between gap-3 bg-card px-4 py-2.5 text-sm text-muted">
-        <span>As linhas da sua palma, mapeadas a partir de 21 pontos da sua mão</span>
+        <span>{caption ?? "As linhas da sua palma, mapeadas a partir de 21 pontos da sua mão"}</span>
         {!reduced && (
           <button
             type="button"
@@ -375,6 +382,7 @@ function RevealView({ photo, size, landmarks, lines }: ViewProps) {
           </button>
         )}
       </figcaption>
+      )}
     </figure>
   );
 }
