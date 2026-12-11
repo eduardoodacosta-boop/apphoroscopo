@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Imagens de demonstração podem ser carregadas por outras ferramentas (ex.: geradores de vídeo).
+  async headers() {
+    return [{ source: "/demo/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
