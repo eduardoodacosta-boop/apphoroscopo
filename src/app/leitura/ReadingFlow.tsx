@@ -21,6 +21,7 @@ import { getSign, setSign, type SignName } from "@/lib/sign";
 import { measureFacts, measureHand, type HandMeasures } from "@/lib/palm-measure";
 import { PreviewProof } from "./PreviewProof";
 import { SaveReading } from "./SaveReading";
+import { captureTestCode, getTestCode } from "@/lib/test-code";
 import { ShareReading } from "./ShareReading";
 
 type Answers = QuizAnswers;
@@ -122,6 +123,13 @@ export function ReadingFlow() {
   const [paidOrder, setPaidOrder] = useState<string | null>(null);
   // Pedido pago cuja leitura completa já saiu (para o PDF).
   const [doneOrder, setDoneOrder] = useState<string | null>(null);
+  // Modo de teste do dono do site (?teste=CODIGO): botão para abrir a completa sem Pix.
+  const [testCode, setTestCode] = useState<string | null>(null);
+  useEffect(() => {
+    captureTestCode();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTestCode(getTestCode());
+  }, []);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -245,6 +253,7 @@ export function ReadingFlow() {
             locked: reading.data.locked,
           },
           ...auth,
+          testCode: auth.orderId.startsWith("teste-") ? testCode ?? undefined : undefined,
           sign: answers.sign ?? getSign() ?? undefined,
           relationship: answers.relationship ?? undefined,
           moment: answers.moment ?? undefined,
@@ -580,6 +589,15 @@ export function ReadingFlow() {
                             void requestFull({ orderId: id }, { question: q });
                           }}
                         />
+                      )}
+                      {full.status === "locked" && !paidOrder && testCode && (
+                        <button
+                          type="button"
+                          onClick={() => setPaidOrder(`teste-${Date.now().toString(36)}`)}
+                          className="mt-5 w-full rounded-full border-2 border-dashed border-gold px-6 py-3 font-semibold text-gold"
+                        >
+                          Modo teste: abrir a leitura completa sem Pix
+                        </button>
                       )}
                       {full.status === "locked" && !paidOrder && result?.dataUrl && (
                         <PixCheckout

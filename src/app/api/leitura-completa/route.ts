@@ -14,6 +14,7 @@ import { parseInput } from "@/lib/reading";
 import { sendEmail } from "@/lib/email";
 import { readingEmail } from "@/lib/reading-email";
 import { saveReading } from "@/lib/saved-reading";
+import { isTestOrder, validTestCode } from "@/lib/test-mode";
 
 export const maxDuration = 120;
 
@@ -36,8 +37,15 @@ export async function POST(request: Request) {
   // Só libera com um Pix pago e vinculado a esta mesma foto.
   const orderId = typeof body.orderId === "string" ? body.orderId : "";
   if (!orderId) return Response.json({ error: "Falta o pagamento." }, { status: 402 });
-  if (!process.env.MP_ACCESS_TOKEN) return Response.json({ error: "Pagamento indisponível." }, { status: 503 });
-  const order = await getOrder(orderId);
+  // Modo de teste (código secreto do dono do site): libera sem Pix.
+  const testing = isTestOrder(orderId);
+  if (testing && !validTestCode(body.testCode)) {
+    return Response.json({ error: "Código de teste inválido." }, { status: 403 });
+  }
+  if (!testing && !process.env.MP_ACCESS_TOKEN) return Response.json({ error: "Pagamento indisponível." }, { status: 503 });
+  const order = testing
+    ? { state: "pago" as const, ref: readingRef(parsed.value.photo, parsed.value.name, parsed.value.topic), email: null }
+    : await getOrder(orderId);
   if (order.state !== "pago") return Response.json({ error: "O pagamento ainda não foi confirmado." }, { status: 402 });
   if (order.ref !== readingRef(parsed.value.photo, parsed.value.name, parsed.value.topic)) {
     return Response.json({ error: "Este pagamento é de outra leitura." }, { status: 403 });
