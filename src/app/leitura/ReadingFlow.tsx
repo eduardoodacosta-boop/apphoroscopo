@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   checkPalmPhoto,
   preloadDetector,
@@ -16,9 +16,12 @@ import { loadPending, storePending } from "@/lib/pending-order";
 import { AfterPayQuestion } from "./AfterPayQuestion";
 import { ComboInvite } from "./ComboInvite";
 import { Quiz, type QuizAnswers } from "./Quiz";
-import { EmailOptIn } from "@/components/EmailOptIn";
 import { START_NAME_KEY } from "@/components/StartForm";
 import { getSign, setSign, type SignName } from "@/lib/sign";
+import { measureFacts, measureHand, type HandMeasures } from "@/lib/palm-measure";
+import { PreviewProof } from "./PreviewProof";
+import { SaveReading } from "./SaveReading";
+import { ShareReading } from "./ShareReading";
 
 type Answers = QuizAnswers;
 type Step = "sobre" | "foto" | "conferindo" | "resultado";
@@ -112,10 +115,13 @@ export function ReadingFlow() {
   const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
+  const measures = useMemo(() => measureHand(result?.landmarks, result?.size), [result]);
   const [reading, setReading] = useState<Reading>({ status: "idle" });
   const [full, setFull] = useState<Full>({ status: "locked" });
   const [pendingOrder, setPendingOrder] = useState<PixOrder | null>(null);
   const [paidOrder, setPaidOrder] = useState<string | null>(null);
+  // Pedido pago cuja leitura completa já saiu (para o PDF).
+  const [doneOrder, setDoneOrder] = useState<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -173,11 +179,11 @@ export function ReadingFlow() {
         hand: answers.hand,
         topic: answers.topic,
       });
-      void requestReading(r.dataUrl);
+      void requestReading(r.dataUrl, measureHand(r.landmarks, r.size));
     }
   }
 
-  async function requestReading(photo: string) {
+  async function requestReading(photo: string, m: HandMeasures | null) {
     setReading({ status: "loading" });
     const started = Date.now();
     const hold = () => new Promise((r) => setTimeout(r, Math.max(0, PREVIEW_MIN_MS - (Date.now() - started))));
@@ -193,6 +199,7 @@ export function ReadingFlow() {
           sign: answers.sign ?? getSign() ?? undefined,
           relationship: answers.relationship ?? undefined,
           moment: answers.moment ?? undefined,
+          measures: m ?? undefined,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -227,9 +234,14 @@ export function ReadingFlow() {
           hand: answers.hand,
           topic: answers.topic,
           photo: result.dataUrl,
+          measures: measures ?? undefined,
           preview: {
             title: reading.data.title,
-            paragraphs: [reading.data.hook, reading.data.cliffhanger],
+            paragraphs: [
+              ...(reading.data.evidence ?? []).map((e) => `${e.see} ${e.means}`),
+              reading.data.hook,
+              reading.data.cliffhanger,
+            ],
             locked: reading.data.locked,
           },
           ...auth,
@@ -250,6 +262,7 @@ export function ReadingFlow() {
         return;
       }
       setFull({ status: "done", data: data as FullReading });
+      setDoneOrder(auth.orderId);
       storeOrder(null);
       setPendingOrder(null);
     } catch {
@@ -307,6 +320,9 @@ export function ReadingFlow() {
             <li>Boa luz, de preferência natural, sem flash.</li>
             <li>Fundo liso, sem outras mãos ou pessoas.</li>
           </ul>
+          <p className="mt-5 text-sm text-muted">
+            Você recebe uma prévia grátis. A leitura completa é opcional e custa R$ 9,90.
+          </p>
 
           <label className="mt-6 flex cursor-pointer gap-3 rounded-xl border border-line bg-card p-4">
             <input
@@ -446,7 +462,7 @@ export function ReadingFlow() {
                 type="button"
                 className={`${primaryBtn} mt-6`}
                 onClick={() =>
-                  result.dataUrl && void requestReading(result.dataUrl)
+                  result.dataUrl && void requestReading(result.dataUrl, measures)
                 }
               >
                 Tentar de novo
@@ -481,17 +497,21 @@ export function ReadingFlow() {
                   />
                 )}
 
-                <p
-                  className="reveal-in mt-6 text-lg leading-relaxed"
-                  style={{ animationDelay: "3.6s" }}
-                >
-                  {reading.data.hook}
-                </p>
+                <div className="reveal-in" style={{ animationDelay: "3.6s" }}>
+                  <PreviewProof facts={measureFacts(measures)} evidence={reading.data.evidence ?? []} />
+                </div>
+
+                <div className="reveal-in mt-8" style={{ animationDelay: "4.4s" }}>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                    O que isso diz sobre você
+                  </p>
+                  <p className="mt-2 text-lg leading-relaxed">{reading.data.hook}</p>
+                </div>
 
                 {full.status !== "done" && reading.data.cliffhanger && (
                   <div
                     className="reveal-in relative mt-4"
-                    style={{ animationDelay: "4.6s" }}
+                    style={{ animationDelay: "5s" }}
                   >
                     <p className="text-lg leading-relaxed">
                       {reading.data.cliffhanger}
@@ -507,7 +527,7 @@ export function ReadingFlow() {
 
                 <div
                   className="reveal-in mt-8 rounded-2xl border border-line bg-card p-5"
-                  style={{ animationDelay: "5.4s" }}
+                  style={{ animationDelay: "5.8s" }}
                 >
                   <p className="font-serif text-xl">
                     Encontramos {reading.data.signsTotal} sinais na sua mão
@@ -541,6 +561,13 @@ export function ReadingFlow() {
                     A leitura completa abre todos os sinais e mais as quatro
                     linhas e o formato da sua mão.
                   </p>
+                  {full.status === "locked" && !paidOrder && (
+                    <p className="mt-4 rounded-2xl bg-paper px-4 py-3 text-[0.95rem] leading-snug">
+                      <span className="font-semibold">Até aqui foi grátis.</span> A leitura
+                      completa custa <span className="font-semibold">R$ 9,90</span>, por Pix,
+                      e é opcional: você só paga se quiser continuar.
+                    </p>
+                  )}
                   {full.status !== "done" && (
                     <>
                       {full.status === "locked" && paidOrder && (
@@ -620,9 +647,10 @@ export function ReadingFlow() {
                 {full.status === "done" && (
                   <FullReadingView reading={full.data} question={question} />
                 )}
-                {full.status === "done" && (
-                  <EmailOptIn name={answers.name.trim()} source="resultado" />
+                {full.status === "done" && doneOrder && (
+                  <SaveReading orderId={doneOrder} photo={result?.dataUrl} landmarks={result?.landmarks} />
                 )}
+                {full.status === "done" && <ShareReading title={full.data.title} />}
                 {result?.dataUrl && (
                   <div className="reveal-in" style={{ animationDelay: "6s" }}>
                     <ComboInvite

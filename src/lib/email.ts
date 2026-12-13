@@ -9,7 +9,15 @@ export function emailEnabled() {
   return Boolean(process.env.RESEND_API_KEY?.trim());
 }
 
-type Mail = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
+type Mail = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  idempotencyKey: string;
+  /** Anexos em base64 (ex.: o PDF da leitura). */
+  attachments?: { filename: string; content: string }[];
+};
 
 export async function sendEmail(mail: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
@@ -30,8 +38,9 @@ export async function sendEmail(mail: Mail): Promise<boolean> {
         subject: mail.subject,
         html: mail.html,
         text: mail.text,
+        ...(mail.attachments?.length ? { attachments: mail.attachments } : {}),
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(mail.attachments?.length ? 20000 : 8000),
     });
     if (!res.ok) {
       console.error("resend", res.status, (await res.text().catch(() => "")).slice(0, 300));

@@ -240,9 +240,9 @@ export function FullReadingView({ reading, question }: { reading: FullReading; q
       <button
         type="button"
         onClick={copy}
-        className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-line px-6 py-4 text-lg font-semibold transition hover:border-muted"
+        className="mt-6 w-full text-center text-sm text-muted underline underline-offset-4"
       >
-        {copied ? "Leitura copiada" : "Copiar a leitura"}
+        {copied ? "Texto copiado" : "Copiar o texto da leitura"}
       </button>
       <p className="mt-6 text-sm text-muted">
         Leitura de entretenimento e autoconhecimento, escrita por inteligência

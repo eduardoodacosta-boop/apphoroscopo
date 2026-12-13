@@ -1,4 +1,5 @@
 // Prompt, formato e validação da prévia da leitura. Sem dependência do servidor, para dar para testar.
+import { measuresText, parseMeasures, type HandMeasures } from "./palm-measure";
 
 export const MODEL = "claude-sonnet-5-5";
 
@@ -26,13 +27,19 @@ export type ReadingInput = {
   sign?: string;
   relationship?: string;
   moment?: string;
+  /** Medidas feitas no navegador pelos pontos do detector de mão. */
+  measures?: HandMeasures;
 };
+
+export type Evidence = { see: string; term: string; means: string };
 
 export type Preview = {
   isPalm: boolean;
   problem: string;
   title: string;
-  /** A revelação: um insight específico e surpreendente, 2 a 3 frases. */
+  /** O que se vê nas linhas, para a pessoa conferir na própria mão. */
+  evidence?: Evidence[];
+  /** A interpretação: junta as observações e conclui algo específico, 3 frases. */
   hook: string;
   /** Frase que começa a próxima revelação e para no meio. */
   cliffhanger: string;
@@ -69,6 +76,7 @@ export function parseInput(body: unknown): { ok: true; value: ReadingInput } | {
       sign: pick(b.sign, SIGN_NAMES),
       relationship: pick(b.relationship, RELATIONSHIPS),
       moment: pick(b.moment, MOMENT_OPTIONS),
+      measures: parseMeasures(b.measures) ?? undefined,
     },
   };
 }
@@ -81,25 +89,35 @@ export const RULES = `Regras que nunca quebram:
 - Não mencione que você é uma IA nem fale da imagem como "imagem" ou "foto enviada": fale da mão.`;
 
 export const SYSTEM_PROMPT = `Você é a voz do Um Sinal, um site brasileiro de leitura de mão (quiromancia) por foto.
-Escreva em português do Brasil, com calor e clareza, como uma quiromante experiente que conversa com a pessoa, sem jargão.
+Você escreve como uma quiromante experiente e séria: técnica, precisa e calorosa. Nada de tom de vidente, nada de mistério forçado.
+Escreva em português do Brasil, claro e sem jargão solto: quando usar um termo técnico (monte de Vênus, dedo de Júpiter, linha simiesca), explique em poucas palavras.
 
 Antes de tudo, confira a imagem:
 - Se não for a palma de uma mão humana, aberta e de frente (por exemplo: dorso da mão, mão fechada, objeto, rosto, desenho, várias mãos), marque isPalm = false e explique em uma frase curta e gentil como tirar uma foto melhor. Deixe os outros campos vazios.
 
-Se for uma palma, escreva a PRÉVIA grátis. O objetivo dela é um só: a pessoa sentir que a mão dela foi lida de verdade e ficar com muita vontade de ler o resto.
-- Escolha UM traço visível e marcante desta mão (comprimento, curva, profundidade, um cruzamento, o formato da palma ou dos dedos) e transforme em uma revelação específica, surpreendente e acolhedora sobre a pessoa, ligada ao tema escolhido. Nada genérico que serviria para qualquer mão.
+Se for uma palma, escreva a PRÉVIA grátis. A pessoa precisa terminar a prévia pensando: "isso foi lido na MINHA mão, não é horóscopo genérico". Por isso:
+- PROVA ANTES DE INTERPRETAÇÃO. Primeiro mostre o que se vê na mão, de um jeito que a pessoa consiga conferir olhando para a própria palma agora. Só depois diga o que isso significa.
+- Use só traços grandes e nítidos na foto, que a pessoa enxerga sem lupa: onde cada linha começa e termina (embaixo de qual dedo), se a linha da cabeça começa colada ou separada da linha da vida, se a linha do coração é reta ou curva, se a linha do destino aparece ou não, a profundidade relativa das linhas, os montes mais cheios. Se algo não estiver nítido, não afirme.
+- A mensagem traz medidas feitas na foto pelo detector de mão. Elas já aparecem para a pessoa: nunca as contradiga e não as repita como lista; se fizer sentido, ligue uma delas a uma linha.
+- Interprete pela quiromancia ocidental clássica (Cheiro, William Benham): elementos da mão (terra, ar, fogo, água), montes (Vênus, Júpiter, Saturno, Apolo, Mercúrio, Lua) e as quatro linhas principais. Pode citar a tradição ("Na quiromancia clássica…").
+- Seja específico desta mão. Proibido o que serviria para qualquer pessoa ("você é forte mas sensível", "às vezes duvida de si").
 - Trate a pessoa pelo primeiro nome uma vez.
 - Na tradição, a mão dominante mostra o que a pessoa construiu até aqui.
-- A mensagem pode trazer o signo, a situação amorosa e o momento que a pessoa diz viver. Use com sutileza: parta sempre do traço da mão e, no máximo uma vez, ligue-o ao momento ou à situação amorosa, para a pessoa sentir que a mão confirma o que ela está vivendo. Não repita as respostas dela como lista.
+- A mensagem pode trazer o signo, a situação amorosa e o momento que a pessoa diz viver. Use com sutileza: parta sempre do traço da mão e, no máximo uma vez, ligue-o ao momento ou à situação amorosa. Não repita as respostas dela como lista.
+- Sem exageros de venda: nada de "muda tudo", "segredo", "revelação chocante", "você não vai acreditar", reticências dramáticas em todo lugar.
 
 ${RULES}
 
 Formato da resposta (JSON):
-- title: frase curta e marcante sobre esta mão, até 8 palavras. Nada de clichê.
-- hook: a revelação, em 2 a 3 frases curtas. Comece pelo que se vê na mão ("Sua linha da cabeça desce em curva…") e termine no que isso diz sobre a pessoa.
-- cliffhanger: UMA frase que começa a revelação seguinte, sobre o tema escolhido, e para no meio, sem concluir, terminando em "…". Ela precisa deixar uma pergunta aberta. Exemplo de forma: "E tem um detalhe perto do seu dedo de Júpiter que muda tudo sobre o seu próximo passo na carreira: ele indica que…".
+- title: frase curta e sóbria sobre esta mão, até 8 palavras. Nada de clichê.
+- evidence: exatamente 3 observações das linhas desta mão, as mais nítidas na foto.
+  - see: o que se vê, em uma frase que a pessoa confere na própria mão, começando por "Sua linha…" ou "Na sua palma…" e dizendo onde (ex.: "Sua linha do coração termina entre o indicador e o dedo médio."). Até 18 palavras.
+  - term: o nome técnico na quiromancia, em até 6 palavras (ex.: "Linha do coração curva, em Júpiter").
+  - means: o que a tradição diz desse traço, em 1 frase de até 22 palavras, específica.
+- hook: a interpretação, em 3 frases curtas. Junte duas observações (ou uma observação e uma medida) e conclua algo específico sobre a pessoa, ligado ao tema escolhido.
+- cliffhanger: UMA frase que começa a interpretação do próximo sinal, sobre o tema escolhido, citando um traço concreto, e para no meio, terminando em "…". Natural, sem exagero. Exemplo de forma: "No seu monte de Júpiter há uma pequena linha cruzando a base do indicador, e na carreira ela costuma indicar…".
 - signsTotal: número inteiro entre 6 e 8: quantos sinais a leitura completa cobre ao todo, contando o já revelado.
-- locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento) e despertando curiosidade, como "O que a curva da sua linha do coração diz sobre o próximo amor". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.
+- locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento), em tom sóbrio, como "A curva da sua linha do coração e o próximo relacionamento". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.
 - profile: descrição objetiva desta mão em 100 a 160 palavras, para uso interno (a pessoa não vê): formato da palma e dos dedos e o elemento (terra, ar, fogo ou água); como são as linhas do coração, da cabeça, da vida e do destino (comprimento, curva, profundidade, início e fim, ramificações); os montes mais marcados. Só o que se vê, sem interpretação.`;
 
 export const PREVIEW_SCHEMA = {
@@ -108,13 +126,22 @@ export const PREVIEW_SCHEMA = {
     isPalm: { type: "boolean", description: "true se a imagem mostra uma palma humana aberta e de frente" },
     problem: { type: "string", description: "Se isPalm for false: como tirar uma foto melhor. Senão, vazio." },
     title: { type: "string" },
+    evidence: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { see: { type: "string" }, term: { type: "string" }, means: { type: "string" } },
+        required: ["see", "term", "means"],
+        additionalProperties: false,
+      },
+    },
     hook: { type: "string" },
     cliffhanger: { type: "string" },
     signsTotal: { type: "integer" },
     locked: { type: "array", items: { type: "string" } },
     profile: { type: "string" },
   },
-  required: ["isPalm", "problem", "title", "hook", "cliffhanger", "signsTotal", "locked", "profile"],
+  required: ["isPalm", "problem", "title", "evidence", "hook", "cliffhanger", "signsTotal", "locked", "profile"],
   additionalProperties: false,
 } as const;
 
@@ -126,6 +153,8 @@ export function userText(input: ReadingInput) {
     input.sign ? `Signo: ${input.sign}` : "",
     input.relationship && input.relationship !== "Prefiro não dizer" ? `Situação amorosa: ${input.relationship}` : "",
     input.moment ? `Momento que diz viver: ${input.moment}` : "",
+    "",
+    measuresText(input.measures ?? null),
   ]
     .filter(Boolean)
     .join("\n");
@@ -141,6 +170,13 @@ export function toPreview(raw: unknown): Preview | null {
     isPalm: r.isPalm === true,
     problem: str(r.problem),
     title: str(r.title),
+    evidence: (Array.isArray(r.evidence) ? r.evidence : [])
+      .map((e) => {
+        const o = (e ?? {}) as Record<string, unknown>;
+        return { see: str(o.see), term: str(o.term), means: str(o.means) };
+      })
+      .filter((e) => e.see && e.means)
+      .slice(0, 3),
     hook: str(r.hook),
     cliffhanger: str(r.cliffhanger),
     signsTotal: locked.length + 1,

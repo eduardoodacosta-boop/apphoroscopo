@@ -3,7 +3,7 @@ import { ResumeBanner } from "@/components/ResumeBanner";
 import { HeroDemo } from "@/components/HeroDemo";
 import { StartForm } from "@/components/StartForm";
 
-const TRUST = ["Grátis para começar", "Sem cadastro", "Foto apagada depois da leitura"];
+const TRUST = ["Prévia grátis, sem cadastro", "Completa por R$ 9,90, só se quiser", "Foto apagada depois da leitura"];
 
 const EXAMPLE = [
   {
@@ -27,7 +27,7 @@ const EXAMPLE = [
 const STEPS = [
   { t: "Conte um pouco de você", d: "Seis perguntas de um toque: nome, signo, momento de vida. Leva 40 segundos." },
   { t: "Fotografe a palma", d: "A sua mão aparece na tela e as linhas são traçadas em luz, uma a uma." },
-  { t: "Leia a prévia grátis", d: "Uma revelação sobre você e os sinais que a sua mão guarda. A leitura completa custa R$ 9,90." },
+  { t: "Leia a prévia grátis", d: "Medidas e linhas que você confere na própria palma, e o que a quiromancia diz delas. Se quiser tudo, a leitura completa custa R$ 9,90." },
 ];
 
 const FAQ = [
@@ -37,7 +37,11 @@ const FAQ = [
   },
   {
     q: "A leitura é mesmo da minha mão?",
-    a: "Sim. Ela cita traços que aparecem na sua foto, como o comprimento e a curva das linhas e o formato da palma. Duas mãos diferentes recebem leituras diferentes.",
+    a: "Sim. O site mede a sua mão na foto (por exemplo, se o anelar é mais longo que o indicador) e cita traços que você confere na própria palma, como onde cada linha começa e termina. Duas mãos diferentes recebem leituras diferentes.",
+  },
+  {
+    q: "É grátis mesmo?",
+    a: "A prévia é grátis e não pede cadastro nem cartão. A leitura completa, com todos os sinais, as quatro linhas e o tema que você escolheu, custa R$ 9,90 por Pix. Você só paga se quiser.",
   },
   {
     q: "Isso é confiável?",
@@ -75,7 +79,7 @@ function Cta() {
       href="/leitura"
       className="inline-flex items-center justify-center rounded-full bg-henna px-7 py-4 text-lg font-semibold text-henna-ink shadow-sm transition hover:brightness-110 active:brightness-95"
     >
-      Ler minha mão grátis
+      Ver minha prévia grátis
     </Link>
   );
 }

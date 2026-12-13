@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 // Começa a leitura já na página inicial: quem digita o nome já entrou no questionário.
 export const START_NAME_KEY = "um-sinal-nome";
 
-export function StartForm({ cta = "Ler minha mão grátis" }: { cta?: string }) {
+export function StartForm({ cta = "Ver minha prévia grátis" }: { cta?: string }) {
   const [name, setName] = useState("");
   const router = useRouter();
   return (

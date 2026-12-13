@@ -1,5 +1,6 @@
 // Leitura completa: o produto pago. Prompt, formato e validação, sem dependência do servidor.
 import { RULES, type ReadingInput } from "./reading";
+import { measuresText } from "./palm-measure";
 
 export type FullSection = {
   heading: string;
@@ -162,6 +163,8 @@ export function fullUserText(
     input.relationship && input.relationship !== "Prefiro não dizer" ? `Situação amorosa: ${input.relationship}` : "",
     question ? `Pergunta da pessoa (responda em questionAnswer): "${question}"` : "Pergunta da pessoa: nenhuma.",
     "",
+    measuresText(input.measures ?? null),
+    "",
     "Prévia já entregue:",
     preview.title,
     ...preview.paragraphs,
@@ -175,7 +178,7 @@ export function parsePreviewContext(v: unknown): PreviewContext | null {
   if (!v || typeof v !== "object") return null;
   const r = v as Record<string, unknown>;
   if (typeof r.title !== "string" || !Array.isArray(r.paragraphs)) return null;
-  const paragraphs = r.paragraphs.filter((p): p is string => typeof p === "string").slice(0, 4).map((p) => p.slice(0, 1200));
+  const paragraphs = r.paragraphs.filter((p): p is string => typeof p === "string").slice(0, 6).map((p) => p.slice(0, 1200));
   const locked = Array.isArray(r.locked)
     ? r.locked.filter((p): p is string => typeof p === "string").slice(0, 7).map((p) => p.slice(0, 200))
     : [];

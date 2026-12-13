@@ -13,6 +13,7 @@ import { getOrder, readingRef } from "@/lib/mercadopago";
 import { parseInput } from "@/lib/reading";
 import { sendEmail } from "@/lib/email";
 import { readingEmail } from "@/lib/reading-email";
+import { saveReading } from "@/lib/saved-reading";
 
 export const maxDuration = 120;
 
@@ -66,6 +67,16 @@ export async function POST(request: Request) {
   }
   const full = toFullReading(r.json);
   if (!full) return Response.json({ error: "A leitura não saiu como devia. Tente de novo." }, { status: 502 });
+
+  // Guarda o texto da leitura (nunca a foto) por 30 dias, para o PDF e o envio por e-mail.
+  const question = parseQuestion(body.question);
+  await saveReading(orderId, {
+    name: parsed.value.name,
+    reading: full,
+    question,
+    sign: parseSign(body.sign) ?? parsed.value.sign ?? null,
+    pixEmail: order.email ?? null,
+  }).catch((e) => console.error("guardar leitura", (e as Error).message));
 
   // Uma cópia da leitura vai para o e-mail informado no Pix (no máximo uma por pedido).
   if (order.email) {

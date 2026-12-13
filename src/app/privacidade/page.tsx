@@ -51,6 +51,17 @@ export default function Privacidade() {
           link da combinação consegue vê-la. Depois de 30 dias, tudo é apagado automaticamente.
         </li>
         <li>
+          <strong>Leitura completa:</strong> guardamos por 30 dias o texto da sua leitura paga (nunca a foto), para
+          montar o PDF e reenviar por e-mail quando você pedir. Se você pedir o PDF por e-mail, guardamos esse e-mail e o
+          primeiro nome como cliente, só para entregas e atendimento; ele só entra na lista de novidades se você marcar a
+          caixa específica. Para montar a capa do PDF, a foto da sua mão passa pelo servidor só na memória, e não é
+          guardada.
+        </li>
+        <li>
+          <strong>Medidas da mão:</strong> o seu próprio celular mede a proporção dos dedos na foto. Só esses números são
+          enviados junto com a leitura.
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> como endereço IP e tipo de navegador, registrados automaticamente pela
           hospedagem para segurança e funcionamento do site.
         </li>
@@ -70,10 +81,11 @@ export default function Privacidade() {
           <strong>Vercel</strong> (Estados Unidos): hospeda o site.
         </li>
         <li>
-          <strong>Resend</strong> (Estados Unidos): envia os e-mails de confirmação e a cópia da leitura.
+          <strong>Resend</strong> (Estados Unidos): envia os e-mails de confirmação, a cópia da leitura e o PDF.
         </li>
         <li>
-          <strong>Upstash</strong> (servidores em São Paulo): guarda os dados da combinação de mãos por 30 dias.
+          <strong>Upstash</strong> (servidores em São Paulo): guarda por 30 dias os dados da combinação de mãos e o texto
+          das leituras completas, e guarda a lista de e-mails.
         </li>
       </Ul>
       <p>

@@ -63,3 +63,15 @@ ${h(r.topicTitle)}${quote(r.topicHighlight)}${r.topic.map(p).join("")}
 
   return { subject: `${name}, sua leitura de mão completa`, html, text };
 }
+
+export function pdfEmail(name: string, r: FullReading) {
+  const html = layout(`
+<p style="margin:0 0 6px;font-size:14px;color:#7d6f66">A leitura da mão de ${esc(name)}</p>
+<p style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#2b2320">${esc(r.title)}</p>
+${r.essence?.length ? `<p style="margin:0 0 16px;color:#7a3e2c;font-size:16px">${r.essence.map(esc).join(" · ")}</p>` : ""}
+<p style="margin:0 0 12px">${esc(name)}, a sua leitura completa está no PDF anexo, para guardar, reler e mostrar para quem você quiser.</p>
+${r.advice ? `<div style="margin:16px 0 0;padding:16px;border-radius:12px;background:#f6ece2"><p style="margin:0 0 6px;font-weight:bold">Um conselho da sua mão</p><p style="margin:0">${esc(r.advice)}</p></div>` : ""}
+<p style="margin:20px 0 0;font-size:14px">Conhece alguém que ia gostar? A prévia é grátis em <a href="${SITE}/?utm_source=email-pdf" style="color:#7a3e2c">umsinal.com.br</a>.</p>`);
+  const text = `${name}, a sua leitura completa está no PDF anexo.\n\n${r.title}\n\n${r.advice}\n\nConhece alguém que ia gostar? A prévia é grátis em ${SITE}\n\nUm Sinal · CNPJ 70.538.690/0001-12`;
+  return { subject: `${name}, a sua leitura de mão em PDF`, html, text };
+}

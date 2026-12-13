@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { OPT_IN_LABEL, subscribe } from "@/components/EmailOptIn";
 
+/** E-mail digitado no Pix, para já preencher o envio do PDF depois da leitura. */
+export const PIX_EMAIL_KEY = "um-sinal-email-pix";
+
 export type PixOrder = { orderId: string; qrCode: string; qrCodeBase64: string; ticketUrl: string };
 
 type Props = {
@@ -68,6 +71,11 @@ export function PixCheckout({
       if (!res.ok || !data?.orderId) {
         setState({ s: "error", message: data?.error ?? "Não consegui gerar o Pix agora. Tente de novo." });
         return;
+      }
+      try {
+        sessionStorage.setItem(PIX_EMAIL_KEY, email.trim());
+      } catch {
+        // sem armazenamento
       }
       if (optIn) void subscribe(email.trim(), "pagamento", typeof payload?.name === "string" ? payload.name : undefined);
       onOrderCreated(data as PixOrder);
