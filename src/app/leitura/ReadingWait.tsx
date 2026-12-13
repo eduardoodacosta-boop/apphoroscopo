@@ -48,7 +48,7 @@ export function ReadingWait({
   /** A mão da pessoa sendo lida; recebe a linha da etapa atual. Sem ela, mostra a mão ilustrada. */
   visual?: (line?: LineId) => ReactNode;
   askSign?: boolean;
-  /** Convite para o horóscopo do mês por e-mail durante a espera. */
+  /** Convite para as dicas de horóscopo e tarô por e-mail durante a espera. */
   optIn?: { name?: string; source: string };
 }) {
   const stage = useTicker(stages.length, stageMs, false);

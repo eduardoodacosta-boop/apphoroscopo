@@ -44,7 +44,7 @@ export function PixCheckout({
   statusUrl = (id) => `/api/pagamento/${id}`,
   price = "9,90",
   cta = "Desbloquear minha leitura",
-  emailHint = "Para o comprovante e para receber uma cópia da sua leitura.",
+  emailHint = "Para receber a sua leitura por e-mail e o comprovante do Pix.",
   what = "a leitura",
 }: Props) {
   const statusUrlRef = useRef(statusUrl);

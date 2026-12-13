@@ -1,10 +1,10 @@
 import { redis } from "./store";
 
-// Base de e-mails com consentimento (LGPD): quem pediu para receber o horóscopo do mês e novidades.
+// Base de e-mails com consentimento (LGPD): quem pediu para receber dicas e novidades de horóscopo e tarô.
 // Guarda o texto exato que a pessoa aceitou e quando.
 
 export const OPT_IN_TEXT =
-  "Quero receber por e-mail o meu horóscopo do mês (mudanças que vêm, cores e vibe do mês) e novidades do Um Sinal, como tarô e horóscopo completo. Posso cancelar quando quiser.";
+  "Quero receber por e-mail dicas e novidades sobre horóscopo e tarô do Um Sinal. Posso cancelar quando quiser.";
 
 export type Lead = {
   email: string;

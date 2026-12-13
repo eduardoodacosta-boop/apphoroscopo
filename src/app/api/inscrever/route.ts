@@ -5,7 +5,7 @@ import { storeEnabled } from "@/lib/store";
 
 const SOURCES = ["espera-leitura", "pagamento", "convite", "convidado", "resultado"];
 
-// Inscrição no horóscopo do mês e novidades. Só com o consentimento marcado pela pessoa.
+// Inscrição nas dicas e novidades de horóscopo e tarô. Só com o consentimento marcado pela pessoa.
 export async function POST(request: Request) {
   if (!storeEnabled()) return Response.json({ error: "Indisponível agora." }, { status: 503 });
   let body: Record<string, unknown>;

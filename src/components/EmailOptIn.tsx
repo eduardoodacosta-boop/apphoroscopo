@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { getSign } from "@/lib/sign";
 
-// Convite para a base de e-mails: horóscopo do mês e novidades. Consentimento separado e desmarcado.
+// Convite para a base de e-mails: dicas e novidades de horóscopo e tarô. Consentimento separado e desmarcado.
 const DONE_KEY = "um-sinal-inscrito";
 
 export const OPT_IN_LABEL =
-  "Quero receber por e-mail o meu horóscopo do mês (mudanças que vêm, cores e vibe do mês) e novidades do Um Sinal, como tarô e horóscopo completo. Posso cancelar quando quiser.";
+  "Quero receber por e-mail dicas e novidades sobre horóscopo e tarô do Um Sinal. Posso cancelar quando quiser.";
 
 export async function subscribe(email: string, source: string, name?: string) {
   try {
@@ -46,14 +46,14 @@ export function EmailOptIn({ name, source, title }: { name?: string; source: str
       {state === "done" ? (
         <p className="fact-in">
           <span className="font-semibold">Combinado ✓</span>{" "}
-          <span className="text-muted">O seu horóscopo do mês vai chegar no seu e-mail.</span>
+          <span className="text-muted">Você vai receber nossas dicas de horóscopo e tarô no seu e-mail.</span>
         </p>
       ) : (
         <>
-          <p className="font-semibold">{title ?? `O seu horóscopo do mês${sign ? ` para ${sign}` : ""}, de graça`}</p>
+          <p className="font-semibold">{title ?? `Dicas de horóscopo e tarô${sign ? ` para ${sign}` : ""}, de graça`}</p>
           <p className="mt-1 text-sm text-muted">
-            Todo começo de mês: as mudanças que vêm pela frente, as suas cores e a vibe do mês. E você fica sabendo
-            antes quando o tarô e o horóscopo completo chegarem.
+            Conteúdos curtos sobre signos, tarô e leitura de mão. E você fica sabendo antes quando o tarô e o
+            horóscopo completo chegarem ao site.
           </p>
           <input
             type="email"

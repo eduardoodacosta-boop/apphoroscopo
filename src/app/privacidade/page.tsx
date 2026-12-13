@@ -32,15 +32,15 @@ export default function Privacidade() {
         <li>
           <strong>E-mail:</strong> informado no pagamento, é enviado ao Mercado Pago para o comprovante e a identificação
           do pagamento. Também usamos esse e-mail para mandar a confirmação do pagamento e uma cópia da sua leitura
-          completa. Só mandamos novidades e o horóscopo do mês se você marcar a caixa específica para isso.
+          completa. Só mandamos dicas e novidades se você marcar a caixa específica para isso.
         </li>
         <li>
           <strong>Dados do pagamento:</strong> número e situação do pedido, para liberar a leitura e atender pedidos de
           reembolso. Os dados bancários ficam com o Mercado Pago e o seu banco; não temos acesso a eles.
         </li>
         <li>
-          <strong>Horóscopo do mês e novidades (só se você marcar):</strong> o e-mail, o primeiro nome e o signo, para
-          mandar o horóscopo do mês e avisar sobre novos produtos, como tarô e horóscopo completo. Guardamos também o
+          <strong>Dicas e novidades (só se você marcar):</strong> o e-mail, o primeiro nome e o signo, para mandar dicas
+          e conteúdos sobre horóscopo e tarô e avisar sobre novos produtos, como tarô e horóscopo completo. Guardamos também o
           texto que você aceitou e quando. Você pode cancelar a qualquer momento pelo link no próprio e-mail ou
           escrevendo para contato@umsinal.com.br.
         </li>
