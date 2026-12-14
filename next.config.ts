@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/ig", destination: "/?utm_source=instagram&utm_medium=bio", permanent: false },
       { source: "/story", destination: "/?utm_source=instagram&utm_medium=story", permanent: false },
+      { source: "/anuncio", destination: "/leitura?utm_source=meta&utm_medium=anuncio", permanent: false },
       { source: "/tiktok", destination: "/?utm_source=tiktok&utm_medium=bio", permanent: false },
     ];
   },
