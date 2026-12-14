@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/demo/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }];
   },
+  // Endereços curtos para a bio e os stories (marcam a origem no painel).
+  async redirects() {
+    return [
+      { source: "/ig", destination: "/?utm_source=instagram&utm_medium=bio", permanent: false },
+      { source: "/story", destination: "/?utm_source=instagram&utm_medium=story", permanent: false },
+      { source: "/tiktok", destination: "/?utm_source=tiktok&utm_medium=bio", permanent: false },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
