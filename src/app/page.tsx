@@ -95,8 +95,8 @@ export default function Home() {
             O que a sua mão diz sobre você?
           </h1>
           <p className="mt-5 max-w-[44ch] text-lg text-muted">
-            Tire uma foto da palma. Em um minuto, as suas linhas aparecem desenhadas na sua própria mão, e você lê o
-            que elas dizem.
+            Tire uma foto da palma da mão. Em 1 minuto, você vê as suas linhas desenhadas na foto e o que elas dizem
+            sobre você.
           </p>
           <div className="mt-7 max-w-md">
             <StartForm />
