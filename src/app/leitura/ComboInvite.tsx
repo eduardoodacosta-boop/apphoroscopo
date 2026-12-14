@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState } from "react";
 import Link from "next/link";
 import { ShareInvite } from "@/components/ShareInvite";
@@ -52,6 +53,7 @@ export function ComboInvite({
         return;
       }
       rememberInvite(data.id);
+      track("convite");
       if (optIn && email.trim()) void subscribe(email.trim(), "convite", name);
       setState({ s: "ready", id: data.id });
     } catch {

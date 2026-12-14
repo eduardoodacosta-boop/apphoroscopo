@@ -22,6 +22,7 @@ import { measureFacts, measureHand, type HandMeasures } from "@/lib/palm-measure
 import { PreviewProof } from "./PreviewProof";
 import { SaveReading } from "./SaveReading";
 import { captureTestCode, getTestCode } from "@/lib/test-code";
+import { track } from "@/lib/track";
 import { ShareReading } from "./ShareReading";
 
 type Answers = QuizAnswers;
@@ -126,6 +127,7 @@ export function ReadingFlow() {
   // Modo de teste do dono do site (?teste=CODIGO): botão para abrir a completa sem Pix.
   const [testCode, setTestCode] = useState<string | null>(null);
   useEffect(() => {
+    track("inicio");
     captureTestCode();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTestCode(getTestCode());
@@ -193,6 +195,7 @@ export function ReadingFlow() {
 
   async function requestReading(photo: string, m: HandMeasures | null) {
     setReading({ status: "loading" });
+    track("foto");
     const started = Date.now();
     const hold = () => new Promise((r) => setTimeout(r, Math.max(0, PREVIEW_MIN_MS - (Date.now() - started))));
     try {
@@ -222,6 +225,7 @@ export function ReadingFlow() {
       // Recusa de foto aparece logo; a prévia de verdade respeita o tempo mínimo da leitura.
       if ((data as Preview).isPalm) await hold();
       setReading({ status: "done", data: data as Preview });
+      if ((data as Preview).isPalm) track("previa");
     } catch {
       setReading({
         status: "error",
@@ -271,6 +275,7 @@ export function ReadingFlow() {
         return;
       }
       setFull({ status: "done", data: data as FullReading });
+      track("completa");
       setDoneOrder(auth.orderId);
       storeOrder(null);
       setPendingOrder(null);

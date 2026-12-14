@@ -62,6 +62,11 @@ export default function Privacidade() {
           enviados junto com a leitura.
         </li>
         <li>
+          <strong>Contagem de visitas:</strong> contamos, sem cookies e sem nenhum dado pessoal, quantas pessoas passam
+          por cada etapa do site (por exemplo: abriu a página, fez a prévia, pagou) e de onde vieram (por exemplo:
+          Instagram), para melhorar o site.
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> como endereço IP e tipo de navegador, registrados automaticamente pela
           hospedagem para segurança e funcionamento do site.
         </li>

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -90,6 +91,7 @@ export function ComboFlow() {
   useEffect(() => {
      
     setMine(isMyInvite(id));
+    if (!isMyInvite(id)) track("convidado");
     void load();
     try {
       const saved = localStorage.getItem(ORDER_KEY(id));

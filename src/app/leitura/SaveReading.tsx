@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { OPT_IN_LABEL } from "@/components/EmailOptIn";
 import { palmImage } from "@/lib/palm-image";
+import { track } from "@/lib/track";
 import { PIX_EMAIL_KEY } from "./PixCheckout";
 
 // "Guarde a sua leitura": PDF por e-mail (e para baixar). O e-mail serve para entregar o PDF;
@@ -45,6 +46,7 @@ export function SaveReading({ orderId, photo, landmarks }: Props) {
         body: await body("email"),
       });
       const data = await res.json().catch(() => null);
+      if (res.ok) track("pdf");
       setMail(res.ok ? "sent" : { error: data?.error ?? "Não consegui enviar agora. Tente de novo." });
     } catch {
       setMail({ error: "Sem conexão. Confira a internet e tente de novo." });
@@ -74,6 +76,7 @@ export function SaveReading({ orderId, photo, landmarks }: Props) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      track("baixou");
       setDown("idle");
     } catch {
       setDown({ error: "Sem conexão. Confira a internet e tente de novo." });

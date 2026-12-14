@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+// Painel do dono: o funil dos últimos 14 dias. Protegido pelo código secreto (TESTE_CODIGO).
+
+type Row = { day: string; counts: Record<string, number>; origem: Record<string, number> };
+
+const STEPS: { key: string; label: string }[] = [
+  { key: "visita", label: "Visitas" },
+  { key: "inicio", label: "Começaram" },
+  { key: "foto", label: "Foto" },
+  { key: "previa", label: "Prévia" },
+  { key: "pix", label: "Pix gerado" },
+  { key: "pago", label: "Pagos" },
+  { key: "completa", label: "Leram tudo" },
+];
+const EXTRA: { key: string; label: string }[] = [
+  { key: "pdf", label: "PDF por e-mail" },
+  { key: "baixou", label: "Baixaram PDF" },
+  { key: "indicar", label: "Indicaram" },
+  { key: "convite", label: "Convites" },
+  { key: "convidado", label: "Convidados" },
+];
+const KEY = "um-sinal-painel";
+
+const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "—");
+
+export default function Painel() {
+  const [code, setCode] = useState("");
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function load(c: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/painel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: c }),
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "Não consegui carregar.");
+        return;
+      }
+      setRows(data.rows as Row[]);
+      try {
+        localStorage.setItem(KEY, c);
+      } catch {
+        // sem armazenamento
+      }
+    } catch {
+      setError("Sem conexão.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const c = localStorage.getItem(KEY) ?? localStorage.getItem("um-sinal-teste");
+      if (c) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setCode(c);
+        void load(c);
+      }
+    } catch {
+      // sem armazenamento
+    }
+  }, []);
+
+  const total = (k: string) => (rows ?? []).reduce((s, r) => s + (Number(r.counts[k]) || 0), 0);
+
+  const bySource: Record<string, Record<string, number>> = {};
+  for (const r of rows ?? []) {
+    for (const [k, v] of Object.entries(r.origem)) {
+      const [src, ev] = k.split("|");
+      bySource[src] ??= {};
+      bySource[src][ev] = (bySource[src][ev] ?? 0) + (Number(v) || 0);
+    }
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-5 py-10">
+      <h1 className="font-serif text-3xl">Painel do Um Sinal</h1>
+      <p className="mt-1 text-muted">Funil dos últimos 14 dias. Conta cada pessoa uma vez por visita, sem dados pessoais.</p>
+
+      {!rows && (
+        <form
+          className="mt-6 flex max-w-md gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void load(code.trim());
+          }}
+        >
+          <input
+            type="password"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Código do dono"
+            className="w-full rounded-xl border border-line bg-paper px-4 py-3"
+          />
+          <button className="rounded-xl bg-henna px-5 font-semibold text-henna-ink" disabled={loading}>
+            Ver
+          </button>
+        </form>
+      )}
+      {error && <p className="mt-3 text-bad">{error}</p>}
+
+      {rows && (
+        <>
+          <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            {STEPS.map((s, i) => (
+              <div key={s.key} className="rounded-2xl border border-line bg-card p-4">
+                <p className="text-sm text-muted">{s.label}</p>
+                <p className="mt-1 font-serif text-3xl">{total(s.key)}</p>
+                {i > 0 && (
+                  <p className="mt-1 text-xs text-muted">{pct(total(s.key), total(STEPS[i - 1].key))} da etapa anterior</p>
+                )}
+              </div>
+            ))}
+          </section>
+          <p className="mt-3 text-sm text-muted">
+            Da visita ao pagamento: <span className="font-semibold text-ink">{pct(total("pago"), total("visita"))}</span>
+            {" · "}Da prévia ao pagamento: <span className="font-semibold text-ink">{pct(total("pago"), total("previa"))}</span>
+          </p>
+
+          <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {EXTRA.map((s) => (
+              <div key={s.key} className="rounded-2xl border border-line bg-card p-4">
+                <p className="text-sm text-muted">{s.label}</p>
+                <p className="mt-1 font-serif text-2xl">{total(s.key)}</p>
+              </div>
+            ))}
+          </section>
+
+          <h2 className="mt-10 font-serif text-2xl">Por origem</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-muted">
+                  <th className="py-2 pr-4">Origem</th>
+                  {STEPS.map((s) => (
+                    <th key={s.key} className="py-2 pr-4">{s.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(bySource)
+                  .sort((a, b) => (b[1].visita ?? b[1].inicio ?? 0) - (a[1].visita ?? a[1].inicio ?? 0))
+                  .map(([src, c]) => (
+                    <tr key={src} className="border-t border-line">
+                      <td className="py-2 pr-4 font-semibold">{src}</td>
+                      {STEPS.map((s) => (
+                        <td key={s.key} className="py-2 pr-4">{c[s.key] ?? 0}</td>
+                      ))}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h2 className="mt-10 font-serif text-2xl">Dia a dia</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-muted">
+                  <th className="py-2 pr-4">Dia</th>
+                  {STEPS.map((s) => (
+                    <th key={s.key} className="py-2 pr-4">{s.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.day} className="border-t border-line">
+                    <td className="py-2 pr-4 font-semibold">{r.day.split("-").reverse().slice(0, 2).join("/")}</td>
+                    {STEPS.map((s) => (
+                      <td key={s.key} className="py-2 pr-4">{Number(r.counts[s.key]) || 0}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Track } from "@/components/Track";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { HeroDemo } from "@/components/HeroDemo";
 import { StartForm } from "@/components/StartForm";
@@ -87,6 +88,7 @@ function Cta() {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pb-16">
+      <Track event="visita" />
       <ResumeBanner />
       <section className="grid items-center gap-10 pt-8 pb-14 md:grid-cols-[1.15fr_1fr] md:pt-16">
         <div>

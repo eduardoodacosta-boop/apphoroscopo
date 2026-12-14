@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/track";
 
 // "Gostou? Mande para alguém": indica o site (a pessoa faz a própria leitura), além da combinação de mãos.
 
@@ -11,6 +12,7 @@ export function ShareReading({ title }: { title: string }) {
   const text = `Fiz a leitura da minha mão no Um Sinal e ela disse: “${title}”. A prévia é grátis, faz a sua e me conta o que deu: ${LINK}`;
 
   async function share() {
+    track("indicar");
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ text });
@@ -38,6 +40,7 @@ export function ShareReading({ title }: { title: string }) {
         href={`https://wa.me/?text=${encodeURIComponent(text)}`}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => track("indicar")}
         className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-6 py-4 text-lg font-semibold text-white transition hover:brightness-110"
       >
         Mandar no WhatsApp

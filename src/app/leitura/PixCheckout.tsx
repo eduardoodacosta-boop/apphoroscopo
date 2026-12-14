@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import { OPT_IN_LABEL, subscribe } from "@/components/EmailOptIn";
 
@@ -78,6 +79,7 @@ export function PixCheckout({
         // sem armazenamento
       }
       if (optIn) void subscribe(email.trim(), "pagamento", typeof payload?.name === "string" ? payload.name : undefined);
+      track("pix");
       onOrderCreated(data as PixOrder);
       setState({ s: "waiting", order: data as PixOrder });
     } catch {
@@ -98,6 +100,7 @@ export function PixCheckout({
         const data = await res.json().catch(() => null);
         if (data?.state === "pago") {
           paidRef.current = true;
+          track("pago");
           onPaidRef.current(orderId!);
           return;
         }
