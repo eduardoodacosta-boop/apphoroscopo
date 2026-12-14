@@ -27,6 +27,8 @@ function source(): string {
 
 export function track(event: string) {
   try {
+    // O aparelho do dono (modo teste ligado) não entra na contagem.
+    if (localStorage.getItem("um-sinal-teste")) return;
     const k = `um-sinal-m:${event}`;
     if (sessionStorage.getItem(k)) return;
     sessionStorage.setItem(k, "1");

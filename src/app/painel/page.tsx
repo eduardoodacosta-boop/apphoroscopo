@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { getTestCode, setTestCode } from "@/lib/test-code";
 
 // Painel do dono: o funil dos últimos 14 dias. Protegido pelo código secreto (TESTE_CODIGO).
 
@@ -31,8 +33,9 @@ export default function Painel() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [testOn, setTestOn] = useState(false);
 
-  async function load(c: string) {
+  async function load(c: string, enableTest = true) {
     setLoading(true);
     setError(null);
     try {
@@ -53,6 +56,9 @@ export default function Painel() {
       } catch {
         // sem armazenamento
       }
+      // Entrar no painel já liga o modo teste neste aparelho.
+      if (enableTest) setTestCode(c);
+      setTestOn(!!getTestCode());
     } catch {
       setError("Sem conexão.");
     } finally {
@@ -66,7 +72,7 @@ export default function Painel() {
       if (c) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setCode(c);
-        void load(c);
+        void load(c, false);
       }
     } catch {
       // sem armazenamento
@@ -113,6 +119,32 @@ export default function Painel() {
 
       {rows && (
         <>
+          <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-4">
+            <p className="text-sm">
+              <span className="font-semibold">Modo teste neste aparelho: {testOn ? "ligado" : "desligado"}.</span>{" "}
+              <span className="text-muted">
+                {testOn
+                  ? "Você abre a leitura completa sem Pix, e as suas visitas não entram nos números."
+                  : "Ligue para abrir a leitura completa sem Pix."}
+              </span>
+            </p>
+            {testOn && (
+              <Link href="/" className="rounded-xl bg-henna px-4 py-2 text-sm font-semibold text-henna-ink">
+                Fazer uma leitura de teste
+              </Link>
+            )}
+            <button
+              type="button"
+              className="rounded-xl border border-line px-4 py-2 text-sm"
+              onClick={() => {
+                const next = !testOn;
+                setTestCode(next ? code.trim() : null);
+                setTestOn(next && !!getTestCode());
+              }}
+            >
+              {testOn ? "Desligar" : "Ligar"}
+            </button>
+          </section>
           <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             {STEPS.map((s, i) => (
               <div key={s.key} className="rounded-2xl border border-line bg-card p-4">

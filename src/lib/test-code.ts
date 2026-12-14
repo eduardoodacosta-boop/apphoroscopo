@@ -26,3 +26,12 @@ export function getTestCode(): string | null {
     return null;
   }
 }
+
+export function setTestCode(code: string | null) {
+  try {
+    if (code && code.trim().length >= 12) localStorage.setItem(KEY, code.trim());
+    else localStorage.removeItem(KEY);
+  } catch {
+    // sem armazenamento
+  }
+}
