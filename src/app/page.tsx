@@ -172,28 +172,6 @@ export default function Home() {
       </section>
 
       <section className="border-t border-line py-12">
-        <h2 className="font-serif text-3xl">Preço sem surpresa</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-line bg-card p-6">
-            <p className="text-muted">Prévia</p>
-            <p className="mt-1 font-serif text-4xl">Grátis</p>
-            <p className="mt-3 text-muted">Uma revelação sobre você e os sinais que a sua mão guarda.</p>
-          </div>
-          <div className="rounded-2xl border-2 border-henna bg-card p-6">
-            <p className="text-muted">Leitura completa</p>
-            <p className="mt-1 font-serif text-4xl">R$ 9,90</p>
-            <p className="mt-1 text-sm font-semibold text-henna">Preço de lançamento</p>
-            <p className="mt-3 text-muted">Todos os sinais, as quatro linhas, a resposta à sua pergunta. Pagamento único no Pix.</p>
-          </div>
-          <div className="rounded-2xl border border-line bg-card p-6">
-            <p className="text-muted">Combinação de mãos</p>
-            <p className="mt-1 font-serif text-4xl">R$ 14,90</p>
-            <p className="mt-3 text-muted">Um paga e os dois leem, no mesmo link. Nada de assinatura escondida.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-line py-12">
         <h2 className="font-serif text-3xl">Perguntas frequentes</h2>
         <div className="mt-4 divide-y divide-line">
           {FAQ.map((f) => (
