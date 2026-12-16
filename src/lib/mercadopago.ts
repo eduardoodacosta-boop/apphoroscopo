@@ -4,7 +4,7 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto
 
 export const PRICE = "9.90";
 /** Preços anteriores ainda aceitos para pedidos já criados (Pix vale 30 min; pedidos ficam no aparelho 24 h). */
-export const LEGACY_PRICES: Record<string, string[]> = { "9.90": ["14.90"], "14.90": ["19.90"] };
+export const LEGACY_PRICES: Record<string, string[]> = { "9.90": ["14.90"], "14.90": ["19.90"], "5.90": ["14.90"] };
 const API = process.env.MP_API_BASE ?? "https://api.mercadopago.com/v1/orders";
 
 export type PixOrder = {

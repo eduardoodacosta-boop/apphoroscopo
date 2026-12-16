@@ -6,6 +6,8 @@ import { redis, TTL_SECONDS } from "./store";
 // Só ficam guardadas descrições em texto de cada mão (nunca a foto), por 30 dias.
 
 export const COMBO_PRICE = "14.90";
+/** Quem convida e já pagou a própria leitura completa: o convidado paga só a diferença. */
+export const COMBO_UPGRADE_PRICE = "5.90";
 export const RELATIONS = ["Amor", "Trabalho", "Amizade", "Família"] as const;
 export type Relation = (typeof RELATIONS)[number];
 
@@ -30,7 +32,7 @@ export type Combo = {
   id: string;
   createdAt: number;
   relation: Relation;
-  a: { name: string; profile: string; email?: string; sign?: string };
+  a: { name: string; profile: string; email?: string; sign?: string; paidReading?: boolean };
   b?: { name: string; profile: string; sign?: string; hand?: string };
   preview?: ComboPreview;
   paid?: { orderId: string; email?: string };
@@ -38,6 +40,10 @@ export type Combo = {
 };
 
 /** O que a página pública da combinação pode mostrar (sem descrições internas nem e-mails). */
+export function comboPrice(c: Combo) {
+  return c.a.paidReading ? COMBO_UPGRADE_PRICE : COMBO_PRICE;
+}
+
 export function publicView(c: Combo) {
   return {
     id: c.id,
@@ -47,6 +53,8 @@ export function publicView(c: Combo) {
     preview: c.preview ?? null,
     paid: Boolean(c.paid),
     full: c.full ?? null,
+    aPaid: Boolean(c.a.paidReading),
+    price: comboPrice(c).replace(".", ","),
   };
 }
 

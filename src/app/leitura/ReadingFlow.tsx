@@ -687,6 +687,7 @@ export function ReadingFlow() {
                       photo={result.dataUrl}
                       profile={reading.data.profile}
                       sign={answers.sign ?? getSign()}
+                      paidOrderId={full.status === "done" ? doneOrder : null}
                     />
                   </div>
                 )}

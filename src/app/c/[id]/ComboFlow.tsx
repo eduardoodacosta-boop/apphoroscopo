@@ -31,6 +31,9 @@ type View = {
   preview: Preview | null;
   paid: boolean;
   full: Full | null;
+  /** Quem convidou já pagou a própria leitura: aqui só falta a diferença. */
+  aPaid?: boolean;
+  price?: string;
 };
 
 const MIN_MS = 15000;
@@ -336,6 +339,12 @@ export function ComboFlow() {
               Mais onde as mãos de vocês se completam, onde podem se desencontrar e um conselho para os dois. Um paga e
               os dois veem, neste mesmo link.
             </p>
+            {view.aPaid && !view.paid && (
+              <p className="mt-3 rounded-2xl bg-paper px-4 py-3 text-[0.95rem] leading-snug">
+                <span className="font-semibold">{view.aName} já pagou a própria leitura.</span> Para abrir a combinação de
+                vocês, falta só <span className="font-semibold">R$ {view.price ?? "5,90"}</span>.
+              </p>
+            )}
 
             {view.paid || waitingFull ? (
               <div className="mt-5">
@@ -351,7 +360,7 @@ export function ComboFlow() {
               <PixCheckout
                 createUrl={`/api/combinar/${id}/pagamento`}
                 statusUrl={(o) => `/api/combinar/${id}/pagamento/${o}`}
-                price="14,90"
+                price={view.price ?? "14,90"}
                 cta="Abrir a combinação completa"
                 emailHint="Para o comprovante e para receber a combinação."
                 what="a combinação"

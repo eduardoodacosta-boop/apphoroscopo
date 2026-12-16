@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { COMBO_PRICE, markPaid } from "@/lib/combo";
+import { COMBO_PRICE, comboPrice, loadCombo, markPaid } from "@/lib/combo";
 import { ensureComboFull } from "@/lib/combo-server";
 import { sendEmail } from "@/lib/email";
 import { storeEnabled } from "@/lib/store";
@@ -40,9 +40,10 @@ export async function POST(request: Request) {
   const order = await getOrder(dataId);
   // Pedido de combinação de mãos: confere com o preço dela, marca como paga e gera o texto.
   if (order.ref?.startsWith("uc-")) {
-    const combo = await getOrder(dataId, COMBO_PRICE);
+    const id = order.ref.slice(3);
+    const c = storeEnabled() ? await loadCombo(id) : null;
+    const combo = await getOrder(dataId, c ? comboPrice(c) : COMBO_PRICE);
     if (combo.state === "pago" && storeEnabled()) {
-      const id = order.ref.slice(3);
       await markPaid(id, dataId, combo.email);
       after(() => ensureComboFull(id));
     }

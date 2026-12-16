@@ -1,4 +1,4 @@
-import { COMBO_PRICE, comboRef, loadCombo } from "@/lib/combo";
+import { comboPrice, comboRef, loadCombo } from "@/lib/combo";
 import { createPixOrder, paymentsEnabled, validEmail } from "@/lib/mercadopago";
 import { storeEnabled } from "@/lib/store";
 
@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!validEmail(email)) return Response.json({ error: "Confira o e-mail." }, { status: 400 });
-  const order = await createPixOrder(email, comboRef(id), COMBO_PRICE, "Um Sinal - combinação de mãos");
+  const order = await createPixOrder(email, comboRef(id), comboPrice(c), "Um Sinal - combinação de mãos");
   if ("error" in order) return Response.json(order, { status: 502 });
   return Response.json(order);
 }

@@ -15,12 +15,15 @@ export function ComboInvite({
   photo,
   profile,
   sign,
+  paidOrderId,
 }: {
   name: string;
   photo: string;
   /** Descrição da mão que veio com a prévia: com ela, o convite sai na hora. */
   profile?: string;
   sign?: string | null;
+  /** Pedido pago da leitura completa: o convidado paga só a diferença. */
+  paidOrderId?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [relation, setRelation] = useState<(typeof RELATIONS)[number] | null>(null);
@@ -44,6 +47,7 @@ export function ComboInvite({
           email: email.trim() || undefined,
           consent,
           sign: sign ?? undefined,
+          paidOrderId: paidOrderId ?? undefined,
           ...(profile ? { profile } : { photo }),
         }),
       });
@@ -70,6 +74,11 @@ export function ComboInvite({
           Mande um convite pelo WhatsApp. A pessoa tira a foto da palma dela e as duas mãos são cruzadas: no amor, no
           trabalho, na amizade ou em família.
         </p>
+        {paidOrderId && (
+          <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-sm">
+            Você já tem a sua leitura completa: para a outra pessoa, a combinação sai por só R$ 5,90.
+          </p>
+        )}
       </div>
 
       <div className="p-5">

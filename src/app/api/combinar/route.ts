@@ -12,6 +12,7 @@ import {
   type Relation,
 } from "@/lib/combo";
 import { validEmail } from "@/lib/mercadopago";
+import { loadReading } from "@/lib/saved-reading";
 import { storeEnabled } from "@/lib/store";
 
 export const maxDuration = 60;
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   if (email && !validEmail(email)) return Response.json({ error: "Confira o e-mail." }, { status: 400 });
 
   const sign = cleanSign(body.sign);
+  // Quem já pagou a própria leitura completa: a combinação sai pela diferença para o convidado.
+  const paidOrderId = typeof body.paidOrderId === "string" ? body.paidOrderId : "";
+  const paidReading = paidOrderId ? Boolean(await loadReading(paidOrderId).catch(() => null)) : false;
   // Caminho rápido: a prévia já trouxe a descrição da mão; não precisa ler a foto de novo.
   const given = typeof body.profile === "string" ? body.profile.trim() : "";
   if (given.length >= 200) {
@@ -42,7 +46,7 @@ export async function POST(request: Request) {
       id: newComboId(),
       createdAt: Date.now(),
       relation: body.relation as Relation,
-      a: { name, profile: given.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}) },
+      a: { name, profile: given.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}), ...(paidReading ? { paidReading } : {}) },
     };
     await saveCombo(combo);
     return Response.json({ id: combo.id });
@@ -67,7 +71,7 @@ export async function POST(request: Request) {
     id: newComboId(),
     createdAt: Date.now(),
     relation: body.relation as Relation,
-    a: { name, profile: j.profile.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}) },
+    a: { name, profile: j.profile.slice(0, 2000), ...(email ? { email } : {}), ...(sign ? { sign } : {}), ...(paidReading ? { paidReading } : {}) },
   };
   await saveCombo(combo);
   return Response.json({ id: combo.id });
