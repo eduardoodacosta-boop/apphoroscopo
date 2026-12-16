@@ -164,8 +164,8 @@ export function FullReadingView({ reading, question }: { reading: FullReading; q
       {/* Sinais */}
       {reading.signs.length > 0 && (
         <section id="sinais" className="mt-12 scroll-mt-6">
-          <Kicker>{reading.signs.length} sinais</Kicker>
-          <h3 className="mt-2 font-serif text-[1.75rem] leading-tight">O que só a sua mão mostra</h3>
+          <Kicker>🔓 {reading.signs.length} sinais desbloqueados</Kicker>
+          <h3 className="mt-2 font-serif text-[1.75rem] leading-tight">Os sinais que estavam bloqueados</h3>
           <ol className="mt-6 space-y-4">
             {reading.signs.map((g, i) => {
               const [lead, rest] = splitLead(g.text);

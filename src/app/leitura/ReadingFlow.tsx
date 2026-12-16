@@ -13,7 +13,6 @@ import { ReadingWait, type WaitStage } from "./ReadingWait";
 import { MappedPalm } from "./MappedPalm";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
-import { AfterPayQuestion } from "./AfterPayQuestion";
 import { ComboInvite } from "./ComboInvite";
 import { Quiz, type QuizAnswers } from "./Quiz";
 import { START_NAME_KEY } from "@/components/StartForm";
@@ -48,6 +47,7 @@ const PREVIEW_STAGES: WaitStage[] = [
 ];
 
 const fullStages = (topic: string | null): WaitStage[] => [
+  { label: "Abrindo os sinais bloqueados" },
   { label: "Medindo palma e dedos" },
   { label: "Aprofundando a linha do coração", line: "coracao" },
   { label: "Aprofundando a linha da cabeça", line: "cabeca" },
@@ -99,7 +99,6 @@ export function ReadingFlow() {
     relationship: null,
     moment: null,
   });
-  const [question, setQuestion] = useState<string | null>(null);
   // Nome digitado na página inicial: o questionário começa na pergunta seguinte.
   const [quizStart, setQuizStart] = useState<number | null>(null);
   useEffect(() => {
@@ -121,7 +120,6 @@ export function ReadingFlow() {
   const [reading, setReading] = useState<Reading>({ status: "idle" });
   const [full, setFull] = useState<Full>({ status: "locked" });
   const [pendingOrder, setPendingOrder] = useState<PixOrder | null>(null);
-  const [paidOrder, setPaidOrder] = useState<string | null>(null);
   // Pedido pago cuja leitura completa já saiu (para o PDF).
   const [doneOrder, setDoneOrder] = useState<string | null>(null);
   // Modo de teste do dono do site (?teste=CODIGO): botão para abrir a completa sem Pix.
@@ -133,6 +131,7 @@ export function ReadingFlow() {
     setTestCode(getTestCode());
   }, []);
   const cameraInput = useRef<HTMLInputElement>(null);
+  const fullBusy = useRef(false);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -234,8 +233,11 @@ export function ReadingFlow() {
     }
   }
 
-  async function requestFull(auth: { orderId: string }, extra: { question?: string } = {}) {
+  async function requestFull(auth: { orderId: string }) {
     if (!result?.dataUrl || reading.status !== "done") return;
+    // O aviso de pagamento pode chegar duas vezes (consulta + webhook): um pedido por vez.
+    if (fullBusy.current) return;
+    fullBusy.current = true;
     setFull({ status: "loading" });
     try {
       const res = await fetch("/api/leitura-completa", {
@@ -261,7 +263,6 @@ export function ReadingFlow() {
           sign: answers.sign ?? getSign() ?? undefined,
           relationship: answers.relationship ?? undefined,
           moment: answers.moment ?? undefined,
-          question: extra.question,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -284,6 +285,8 @@ export function ReadingFlow() {
         status: "error",
         message: "Sem conexão. Confira a internet e tente de novo.",
       });
+    } finally {
+      fullBusy.current = false;
     }
   }
 
@@ -547,7 +550,9 @@ export function ReadingFlow() {
                     Encontramos {reading.data.signsTotal} sinais na sua mão
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    1 revelado · {reading.data.locked.length} bloqueados
+                    {full.status === "done"
+                      ? "Todos abertos na sua leitura completa, logo abaixo ↓"
+                      : `1 revelado · ${reading.data.locked.length} bloqueados`}
                   </p>
                   <ul className="mt-4 space-y-3">
                     <li className="flex gap-3">
@@ -559,14 +564,16 @@ export function ReadingFlow() {
                     {reading.data.locked.map((t) => (
                       <li key={t} className="flex gap-3">
                         <span aria-hidden className="mt-0.5">
-                          🔒
+                          {full.status === "done" ? "🔓" : "🔒"}
                         </span>
                         <span>
                           <span className="font-semibold">{t}</span>
-                          <span
-                            aria-hidden
-                            className="blur-lines mt-1 block h-3 w-4/5 rounded bg-line"
-                          />
+                          {full.status !== "done" && (
+                            <span
+                              aria-hidden
+                              className="blur-lines mt-1 block h-3 w-4/5 rounded bg-line"
+                            />
+                          )}
                         </span>
                       </li>
                     ))}
@@ -575,7 +582,7 @@ export function ReadingFlow() {
                     A leitura completa abre todos os sinais e mais as quatro
                     linhas e o formato da sua mão.
                   </p>
-                  {full.status === "locked" && !paidOrder && (
+                  {full.status === "locked" && (
                     <p className="mt-4 rounded-2xl bg-paper px-4 py-3 text-[0.95rem] leading-snug">
                       <span className="font-semibold">Até aqui foi grátis.</span> A leitura
                       completa custa <span className="font-semibold">R$ 9,90</span>, por Pix,
@@ -584,27 +591,16 @@ export function ReadingFlow() {
                   )}
                   {full.status !== "done" && (
                     <>
-                      {full.status === "locked" && paidOrder && (
-                        <AfterPayQuestion
-                          name={answers.name.trim()}
-                          onAnswer={(q) => {
-                            const id = paidOrder;
-                            setPaidOrder(null);
-                            setQuestion(q ?? null);
-                            void requestFull({ orderId: id }, { question: q });
-                          }}
-                        />
-                      )}
-                      {full.status === "locked" && !paidOrder && testCode && (
+                      {full.status === "locked" && testCode && (
                         <button
                           type="button"
-                          onClick={() => setPaidOrder(`teste-${Date.now().toString(36)}`)}
+                          onClick={() => void requestFull({ orderId: `teste-${Date.now().toString(36)}` })}
                           className="mt-5 w-full rounded-full border-2 border-dashed border-gold px-6 py-3 font-semibold text-gold"
                         >
                           Modo teste: abrir a leitura completa sem Pix
                         </button>
                       )}
-                      {full.status === "locked" && !paidOrder && result?.dataUrl && (
+                      {full.status === "locked" && result?.dataUrl && (
                         <PixCheckout
                           payload={{
                             name: answers.name.trim(),
@@ -625,7 +621,7 @@ export function ReadingFlow() {
                               sign: getSign(),
                             });
                           }}
-                          onPaid={(orderId) => setPaidOrder(orderId)}
+                          onPaid={(orderId) => void requestFull({ orderId })}
                         />
                       )}
                       {full.status === "error" && pendingOrder && (
@@ -641,8 +637,14 @@ export function ReadingFlow() {
                       )}
                       {full.status === "loading" && (
                         <>
-                          <p className="mt-4 text-muted">
-                            A leitura completa leva cerca de meio minuto.
+                          {pendingOrder && (
+                            <p className="mt-4 text-sm font-semibold text-ok">✓ Pagamento confirmado</p>
+                          )}
+                          <p className="mt-2 font-serif text-xl">
+                            Abrindo os seus {reading.data.locked.length} sinais bloqueados
+                          </p>
+                          <p className="mt-1 text-muted">
+                            E as quatro linhas da sua mão. Leva cerca de meio minuto.
                           </p>
                           <ReadingWait
                             stages={fullStages(answers.topic)}
@@ -668,7 +670,7 @@ export function ReadingFlow() {
                   )}
                 </div>
                 {full.status === "done" && (
-                  <FullReadingView reading={full.data} question={question} />
+                  <FullReadingView reading={full.data} />
                 )}
                 {full.status === "done" && doneOrder && (
                   <SaveReading orderId={doneOrder} photo={result?.dataUrl} landmarks={result?.landmarks} />
