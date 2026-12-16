@@ -388,6 +388,15 @@ export function ComboFlow() {
         </>
       )}
 
+      {!mine && (
+        <TellInviter
+          aName={view.aName}
+          score={p.score}
+          full={Boolean(view.full)}
+          link={`https://www.umsinal.com.br/c/${id}`}
+        />
+      )}
+
       <EmailOptIn source="convidado" />
       <div className="mt-8 rounded-2xl border border-line bg-card p-5">
         <p className="font-semibold">E a sua mão sozinha, o que diz?</p>
@@ -401,6 +410,33 @@ export function ComboFlow() {
         quiromancia. A nota de compatibilidade não é científica.
       </p>
     </section>
+  );
+}
+
+/** Quem respondeu ao convite avisa quem convidou, pelo próprio WhatsApp. */
+function TellInviter({ aName, score, full, link }: { aName: string; score: number; full: boolean; link: string }) {
+  const first = aName.split(" ")[0];
+  const msg = full
+    ? `${first}, abri a nossa combinação de mãos no Um Sinal: deu ${score}% ✋✨ Está tudo aqui: ${link}`
+    : `${first}, fiz a minha parte da combinação de mãos no Um Sinal: deu ${score}% ✋✨ Olha o resultado: ${link}`;
+  return (
+    <div className="mt-8 rounded-2xl border border-gold/60 bg-card p-5">
+      <p className="font-semibold">Avise {first} do resultado</p>
+      <p className="mt-1 text-muted">
+        {full
+          ? `A combinação completa já está aberta para vocês dois neste link. Mande para ${first} ver também.`
+          : `${first} ainda não sabe que você respondeu. Mande o resultado pelo WhatsApp.`}
+      </p>
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(msg)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => track("indicar")}
+        className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#1f8f4e] px-6 py-4 text-lg font-semibold text-white transition hover:brightness-110"
+      >
+        Mandar para {first} no WhatsApp
+      </a>
+    </div>
   );
 }
 

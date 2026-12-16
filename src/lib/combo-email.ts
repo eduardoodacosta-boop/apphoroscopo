@@ -31,3 +31,27 @@ ${h("Onde podem se desencontrar")}${f.tensions.map(p).join("")}
   ].join("\n\n");
   return { subject: `${names}: a combinação das suas mãos`, html, text };
 }
+
+/** Para quem convidou: a outra pessoa tirou a foto e a nota saiu. */
+export function comboJoinedEmail(c: Combo, price: string) {
+  const link = `${SITE}/c/${c.id}`;
+  const a = c.a.name.split(" ")[0];
+  const b = c.b?.name.split(" ")[0] ?? "";
+  const score = c.preview?.score ?? "";
+  const html = layout(`
+<p style="margin:0 0 6px;font-size:14px;color:#7d6f66">Combinação de mãos · ${esc(c.relation)}</p>
+<p style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#2b2320">${esc(a)}, ${esc(b)} aceitou o seu convite.</p>
+<p style="margin:0 0 4px;font-size:40px;line-height:1;color:#7a3e2c">${score}%</p>
+<p style="margin:0 0 16px;font-size:18px;color:#2b2320">${esc(c.preview?.title ?? "")}</p>
+<p style="margin:0 0 12px">${esc(c.preview?.hook ?? "")}</p>
+<p style="margin:0 0 12px">A combinação completa abre os sinais de vocês dois, onde as mãos se completam e onde podem se desencontrar. Um paga e os dois veem, por R$ ${esc(price)}.</p>
+<p style="margin:20px 0 0"><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#7a3e2c;color:#fff;text-decoration:none">Ver a nossa combinação</a></p>`);
+  const text = [
+    `${a}, ${b} aceitou o seu convite. Vocês deram ${score}% (${c.relation}).`,
+    c.preview?.title ?? "",
+    c.preview?.hook ?? "",
+    `A combinação completa: um paga e os dois veem, por R$ ${price}.`,
+    `Ver: ${link}`,
+  ].join("\n\n");
+  return { subject: `${b} combinou a mão com a sua: ${score}%`, html, text };
+}

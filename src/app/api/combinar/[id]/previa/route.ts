@@ -11,6 +11,10 @@ import {
   validPhoto,
 } from "@/lib/combo";
 import { storeEnabled } from "@/lib/store";
+import { after } from "next/server";
+import { comboPrice } from "@/lib/combo";
+import { comboJoinedEmail } from "@/lib/combo-email";
+import { sendEmail } from "@/lib/email";
 
 export const maxDuration = 60;
 
@@ -60,5 +64,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (again?.b) return Response.json({ error: "Essa combinação já foi feita.", view: publicView(again) }, { status: 409 });
   const updated = { ...c, b: { name, profile: profile.slice(0, 2000), ...(sign ? { sign } : {}), ...(hand ? { hand } : {}) }, preview };
   await saveCombo(updated);
+  // Avisa quem convidou que a outra pessoa respondeu (se deixou e-mail ou já pagou a própria leitura).
+  if (updated.a.email) {
+    const to = updated.a.email;
+    const mail = comboJoinedEmail(updated, comboPrice(updated).replace(".", ","));
+    after(() => sendEmail({ to, ...mail, idempotencyKey: `combo-b-${id}` }).then(() => undefined));
+  }
   return Response.json(publicView(updated));
 }

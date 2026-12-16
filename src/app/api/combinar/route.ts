@@ -32,13 +32,16 @@ export async function POST(request: Request) {
   if (!name) return Response.json({ error: "Falta o nome." }, { status: 400 });
   if (!RELATIONS.includes(body.relation as Relation)) return Response.json({ error: "Escolha a relação." }, { status: 400 });
   if (body.consent !== true) return Response.json({ error: "Falta a autorização." }, { status: 400 });
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  let email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email && !validEmail(email)) return Response.json({ error: "Confira o e-mail." }, { status: 400 });
 
   const sign = cleanSign(body.sign);
   // Quem já pagou a própria leitura completa: a combinação sai pela diferença para o convidado.
   const paidOrderId = typeof body.paidOrderId === "string" ? body.paidOrderId : "";
-  const paidReading = paidOrderId ? Boolean(await loadReading(paidOrderId).catch(() => null)) : false;
+  const saved = paidOrderId ? await loadReading(paidOrderId).catch(() => null) : null;
+  const paidReading = Boolean(saved);
+  // Sem e-mail digitado: usa o do Pix da própria leitura, só para avisar sobre esta combinação.
+  if (!email && saved?.pixEmail && validEmail(saved.pixEmail)) email = saved.pixEmail;
   // Caminho rápido: a prévia já trouxe a descrição da mão; não precisa ler a foto de novo.
   const given = typeof body.profile === "string" ? body.profile.trim() : "";
   if (given.length >= 200) {
