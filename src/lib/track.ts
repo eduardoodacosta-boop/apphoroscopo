@@ -14,7 +14,7 @@ function source(): string {
     if (!s && document.referrer) {
       const host = new URL(document.referrer).hostname;
       if (!host.endsWith("umsinal.com.br")) {
-        s = /instagram/.test(host) ? "instagram" : /facebook|fb\./.test(host) ? "facebook" : /google/.test(host) ? "google" : /whatsapp|wa\.me/.test(host) ? "whatsapp" : /tiktok/.test(host) ? "tiktok" : host.replace(/^www\./, "");
+        s = /instagram/.test(host) ? "instagram" : /facebook|fb\./.test(host) ? "facebook" : /google/.test(host) ? "google" : /whatsapp|wa\.me/.test(host) ? "whatsapp" : /tiktok/.test(host) ? "tiktok" : /youtube|youtu\.be/.test(host) ? "youtube" : host.replace(/^www\./, "");
       }
     }
     s = s.toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30) || "direto";
