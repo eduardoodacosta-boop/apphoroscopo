@@ -13,6 +13,7 @@ export const EVENTS = [
   "pdf", // pediu o PDF por e-mail
   "baixou", // baixou o PDF
   "indicar", // tocou em mandar para alguém
+  "pergunta", // usou a pergunta bônus depois da leitura
   "convite", // criou convite de combinação
   "convidado", // abriu um convite de combinação
 ] as const;

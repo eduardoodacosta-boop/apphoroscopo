@@ -21,6 +21,7 @@ const EXTRA: { key: string; label: string }[] = [
   { key: "pdf", label: "PDF por e-mail" },
   { key: "baixou", label: "Baixaram PDF" },
   { key: "indicar", label: "Indicaram" },
+  { key: "pergunta", label: "Pergunta bônus" },
   { key: "convite", label: "Convites" },
   { key: "convidado", label: "Convidados" },
 ];
@@ -161,7 +162,7 @@ export default function Painel() {
             {" · "}Da prévia ao pagamento: <span className="font-semibold text-ink">{pct(total("pago"), total("previa"))}</span>
           </p>
 
-          <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-6">
             {EXTRA.map((s) => (
               <div key={s.key} className="rounded-2xl border border-line bg-card p-4">
                 <p className="text-sm text-muted">{s.label}</p>

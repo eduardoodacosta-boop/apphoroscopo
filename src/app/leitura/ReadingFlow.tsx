@@ -13,6 +13,7 @@ import { ReadingWait, type WaitStage } from "./ReadingWait";
 import { MappedPalm } from "./MappedPalm";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
+import { BonusQuestion } from "./BonusQuestion";
 import { ComboInvite } from "./ComboInvite";
 import { Quiz, type QuizAnswers } from "./Quiz";
 import { START_NAME_KEY } from "@/components/StartForm";
@@ -671,6 +672,9 @@ export function ReadingFlow() {
                 </div>
                 {full.status === "done" && (
                   <FullReadingView reading={full.data} />
+                )}
+                {full.status === "done" && doneOrder && (
+                  <BonusQuestion orderId={doneOrder} name={answers.name.trim()} />
                 )}
                 {full.status === "done" && doneOrder && (
                   <SaveReading orderId={doneOrder} photo={result?.dataUrl} landmarks={result?.landmarks} />
