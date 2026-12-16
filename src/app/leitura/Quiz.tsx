@@ -50,6 +50,7 @@ export function Quiz({
   steps = ALL_STEPS,
   outro,
   startAt = 0,
+  onScreen,
 }: {
   initial: QuizAnswers;
   onDone: (a: QuizAnswers) => void;
@@ -58,6 +59,8 @@ export function Quiz({
   outro?: (a: QuizAnswers) => React.ReactNode;
   /** Começa numa pergunta adiante (ex.: nome já digitado na página inicial). */
   startAt?: number;
+  /** Avisa qual tela apareceu (medição do funil). */
+  onScreen?: (step: QuizStep | "fim") => void;
 }) {
   const TOTAL = steps.length;
   const [a, setA] = useState<QuizAnswers>(initial);
@@ -73,6 +76,11 @@ export function Quiz({
     setMaxYear(new Date().getFullYear() - 13);
   }, []);
   const first = a.name.trim().split(" ")[0] || "";
+
+  useEffect(() => {
+    onScreen?.(i < TOTAL ? steps[i] : "fim");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i]);
 
   // Leva o foco para a pergunta nova (leitores de tela), mas não na primeira tela.
   useEffect(() => {

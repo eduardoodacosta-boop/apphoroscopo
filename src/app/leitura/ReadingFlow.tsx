@@ -23,6 +23,7 @@ import { PreviewProof } from "./PreviewProof";
 import { SaveReading } from "./SaveReading";
 import { captureTestCode, getTestCode } from "@/lib/test-code";
 import { track } from "@/lib/track";
+import type { MetricEvent } from "@/lib/metrics";
 import { ShareReading } from "./ShareReading";
 
 type Answers = QuizAnswers;
@@ -141,7 +142,10 @@ export function ReadingFlow() {
   }, [step]);
 
   useEffect(() => {
-    if (step === "foto") void preloadDetector();
+    if (step === "foto") {
+      track("tela_foto");
+      void preloadDetector();
+    }
   }, [step]);
 
   // Retoma um Pix em andamento (página fechada ou recarregada durante o pagamento, até 24 h).
@@ -177,12 +181,14 @@ export function ReadingFlow() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    track("foto_enviada");
     setPreview(URL.createObjectURL(file));
     setResult(null);
     setStep("conferindo");
     const r = await checkPalmPhoto(file);
     setResult(r);
     setStep("resultado");
+    if (!r.ok) track("foto_recusada");
     if (r.ok && r.dataUrl) {
       save({
         name: answers.name.trim(),
@@ -308,6 +314,7 @@ export function ReadingFlow() {
         <Quiz
           initial={answers}
           startAt={quizStart}
+          onScreen={(s) => track(`q_${s}` as MetricEvent)}
           onDone={(a) => {
             try {
               sessionStorage.removeItem(START_NAME_KEY);

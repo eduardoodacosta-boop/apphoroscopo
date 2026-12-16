@@ -25,6 +25,20 @@ const EXTRA: { key: string; label: string }[] = [
   { key: "convite", label: "Convites" },
   { key: "convidado", label: "Convidados" },
 ];
+const PATH: { key: string; label: string }[] = [
+  { key: "inicio", label: "Abriram o questionário" },
+  { key: "q_name", label: "1. Nome" },
+  { key: "q_birth", label: "2. Nascimento" },
+  { key: "q_hand", label: "3. Mão" },
+  { key: "q_heart", label: "4. Coração" },
+  { key: "q_topic", label: "5. Tema" },
+  { key: "q_moment", label: "6. Momento" },
+  { key: "q_fim", label: "Tela final" },
+  { key: "tela_foto", label: "Tela da foto" },
+  { key: "foto_enviada", label: "Mandaram uma foto" },
+  { key: "foto_recusada", label: "Foto recusada" },
+  { key: "foto", label: "Foto aceita" },
+];
 const KEY = "um-sinal-painel";
 
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "—");
@@ -170,6 +184,35 @@ export default function Painel() {
               </div>
             ))}
           </section>
+
+          <h2 className="mt-10 font-serif text-2xl">Do questionário até a foto</h2>
+          <p className="mt-1 text-sm text-muted">Quantas pessoas viram cada tela (medido a partir de 16/12, à tarde).</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[22rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-muted">
+                  <th className="py-2 pr-3 font-normal">Tela</th>
+                  <th className="py-2 pr-3 font-normal">Pessoas</th>
+                  <th className="py-2 pr-3 font-normal">Da anterior</th>
+                  <th className="py-2 font-normal">Do início</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PATH.map((s, i) => (
+                  <tr key={s.key} className="border-b border-line/60">
+                    <td className="py-2 pr-3">{s.label}</td>
+                    <td className="py-2 pr-3 font-semibold">{total(s.key)}</td>
+                    <td className="py-2 pr-3 text-muted">
+                      {i > 0 && s.key !== "foto_recusada"
+                        ? pct(total(s.key), total(s.key === "foto" ? "foto_enviada" : PATH[i - 1].key))
+                        : ""}
+                    </td>
+                    <td className="py-2 text-muted">{i > 0 ? pct(total(s.key), total("inicio")) : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h2 className="mt-10 font-serif text-2xl">Por origem</h2>
           <div className="mt-3 overflow-x-auto">

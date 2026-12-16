@@ -16,6 +16,17 @@ export const EVENTS = [
   "pergunta", // usou a pergunta bônus depois da leitura
   "convite", // criou convite de combinação
   "convidado", // abriu um convite de combinação
+  // Detalhe do caminho até a foto (questionário individual)
+  "q_name", // viu a pergunta do nome
+  "q_birth", // viu a pergunta da data de nascimento
+  "q_hand", // viu a pergunta da mão
+  "q_heart", // viu a pergunta do coração
+  "q_topic", // viu a pergunta do tema
+  "q_moment", // viu a pergunta do momento
+  "q_fim", // viu a tela final do questionário
+  "tela_foto", // chegou na tela da foto
+  "foto_enviada", // escolheu ou tirou uma foto
+  "foto_recusada", // a foto não passou na conferência
 ] as const;
 
 export type MetricEvent = (typeof EVENTS)[number];
