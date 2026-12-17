@@ -15,7 +15,7 @@ import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
 import { BonusQuestion } from "./BonusQuestion";
 import { ComboInvite } from "./ComboInvite";
-import { Quiz, type QuizAnswers } from "./Quiz";
+import { INDIVIDUAL_STEPS, Quiz, type QuizAnswers } from "./Quiz";
 import { START_NAME_KEY } from "@/components/StartForm";
 import { getSign, setSign, type SignName } from "@/lib/sign";
 import { measureFacts, measureHand, type HandMeasures } from "@/lib/palm-measure";
@@ -313,7 +313,23 @@ export function ReadingFlow() {
       {step === "sobre" && quizStart !== null && (
         <Quiz
           initial={answers}
-          startAt={quizStart}
+          steps={answers.name.trim() ? INDIVIDUAL_STEPS.filter((s) => s !== "name") : INDIVIDUAL_STEPS}
+          startAt={0}
+          hero={
+            <div className="mb-6 overflow-hidden rounded-3xl border border-line bg-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/demo/palma-linhas.jpg"
+                alt="Palma de mão com as linhas do coração, da cabeça, da vida e do destino desenhadas em dourado"
+                width={720}
+                height={560}
+                className="block h-44 w-full object-cover sm:h-56"
+              />
+              <p className="px-4 py-3 text-center text-sm text-muted">
+                Prévia grátis · 1 minuto · sem cadastro
+              </p>
+            </div>
+          }
           onScreen={(s) => track(`q_${s}` as MetricEvent)}
           onDone={(a) => {
             try {

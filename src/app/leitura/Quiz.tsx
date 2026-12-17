@@ -36,6 +36,8 @@ const MOMENT_PHRASE: Record<(typeof MOMENTS)[number], string> = {
 };
 export type QuizStep = "name" | "birth" | "hand" | "heart" | "topic" | "moment";
 const ALL_STEPS: QuizStep[] = ["name", "birth", "hand", "heart", "topic", "moment"];
+/** Leitura individual: primeiro as perguntas de um toque, o nome por último (16/12: 96% saíam na tela do nome). */
+export const INDIVIDUAL_STEPS: QuizStep[] = ["hand", "topic", "heart", "moment", "birth", "name"];
 
 const optionCls = (on: boolean) =>
   `w-full rounded-2xl border px-5 py-4 text-left text-lg transition ${
@@ -51,6 +53,7 @@ export function Quiz({
   outro,
   startAt = 0,
   onScreen,
+  hero,
 }: {
   initial: QuizAnswers;
   onDone: (a: QuizAnswers) => void;
@@ -61,6 +64,8 @@ export function Quiz({
   startAt?: number;
   /** Avisa qual tela apareceu (medição do funil). */
   onScreen?: (step: QuizStep | "fim") => void;
+  /** Mostrado acima da primeira pergunta (quem chega do anúncio vê o que vai receber). */
+  hero?: React.ReactNode;
 }) {
   const TOTAL = steps.length;
   const [a, setA] = useState<QuizAnswers>(initial);
@@ -124,13 +129,17 @@ export function Quiz({
       )}
 
       <div key={i} className="fact-in">
+        {i === 0 && hero}
         {steps[i] === "name" && (
           <section>
-            {H(<>Para começar, como você se chama?</>)}
+            {H(i === 0 ? <>Para começar, como você se chama?</> : <>Por último, como você se chama?</>)}
             <p className="mt-2 text-muted">Só o primeiro nome. É assim que a leitura vai falar com você.</p>
             <input
               id="nome"
               autoComplete="given-name"
+              autoFocus={i > 0}
+              enterKeyHint="done"
+              placeholder="Seu primeiro nome"
               value={a.name}
               maxLength={40}
               onChange={(e) => setA({ ...a, name: e.target.value })}
@@ -145,7 +154,7 @@ export function Quiz({
 
         {steps[i] === "birth" && (
           <section>
-            {H(<>{first}, quando você nasceu?</>)}
+            {H(first ? <>{first}, quando você nasceu?</> : <>Quando você nasceu?</>)}
             <p className="mt-2 text-muted">Para cruzar a sua mão com o seu signo. A data não sai do seu celular.</p>
             <div className="mt-6 grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
               <select aria-label="Dia" value={day} onChange={(e) => setDay(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
@@ -259,7 +268,7 @@ export function Quiz({
             <p aria-hidden className="text-5xl text-gold">
               {a.sign ? SIGN_GLYPH[a.sign] : "✦"}
             </p>
-            {H(<>Tudo pronto, {first}.</>)}
+            {H(first ? <>Tudo pronto, {first}.</> : <>Tudo pronto.</>)}
             {outro ? (
               <div className="mx-auto mt-4 max-w-sm text-lg leading-relaxed text-muted">{outro(a)}</div>
             ) : (
