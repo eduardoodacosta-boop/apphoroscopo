@@ -115,7 +115,6 @@ export function ReadingFlow() {
     setQuizStart(n ? 1 : 0);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
-  const [consent, setConsent] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
   const measures = useMemo(() => measureHand(result?.landmarks, result?.size), [result]);
@@ -352,34 +351,35 @@ export function ReadingFlow() {
           >
             Agora, a foto da sua {handWord}
           </h1>
-          <ul className="mt-5 space-y-2 text-muted">
-            <li>
-              Palma virada para a câmera, inteira na foto, do punho à ponta dos
-              dedos.
-            </li>
-            <li>Mão aberta, dedos esticados e um pouco afastados.</li>
-            <li>Boa luz, de preferência natural, sem flash.</li>
-            <li>Fundo liso, sem outras mãos ou pessoas.</li>
-          </ul>
-          <p className="mt-5 text-sm text-muted">
-            Você recebe uma prévia grátis. A leitura completa é opcional e custa R$ 9,90.
+          <div className="mt-5 flex items-start gap-4">
+            <figure className="w-28 flex-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/demo/palma.jpg"
+                alt="Exemplo: palma aberta, inteira na foto, dedos esticados, fundo liso"
+                width={760}
+                height={1013}
+                className="block w-full rounded-2xl border border-line"
+              />
+              <figcaption className="mt-1 text-center text-sm text-muted">Assim ✓</figcaption>
+            </figure>
+            <ul className="space-y-2 text-[1.0625rem] leading-snug">
+              <li>✓ Palma inteira, do punho à ponta dos dedos</li>
+              <li>✓ Dedos esticados</li>
+              <li>✓ Boa luz, sem flash</li>
+            </ul>
+          </div>
+          <p className="mt-4 text-muted">
+            Dica: segure o celular com uma mão e fotografe a palma da outra. Se ficar difícil, peça ajuda a alguém.
           </p>
 
-          <label className="mt-6 flex cursor-pointer gap-3 rounded-xl border border-line bg-card p-4">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 h-5 w-5 flex-none accent-[var(--henna)]"
-            />
-            <span>
-              Autorizo o uso desta foto só para gerar a minha leitura. Ela é
-              apagada logo depois.{" "}
-              <a href="/privacidade" target="_blank" className="underline">
-                Política de privacidade
-              </a>
-            </span>
-          </label>
+          <p className="mt-5 rounded-2xl border border-line bg-card px-4 py-3 text-sm leading-snug">
+            🔒 A foto serve só para gerar a sua leitura e é apagada logo depois.{" "}
+            <a href="/privacidade" target="_blank" className="underline">
+              Política de privacidade
+            </a>
+            . Ao tocar no botão, você autoriza esse uso.
+          </p>
 
           <input
             ref={cameraInput}
@@ -401,18 +401,16 @@ export function ReadingFlow() {
             <button
               type="button"
               className={primaryBtn}
-              disabled={!consent}
               onClick={() => cameraInput.current?.click()}
             >
-              Tirar foto
+              📷 Autorizar e tirar a foto
             </button>
             <button
               type="button"
               className={secondaryBtn}
-              disabled={!consent}
               onClick={() => galleryInput.current?.click()}
             >
-              Escolher da galeria
+              Autorizar e escolher da galeria
             </button>
           </div>
           <button
