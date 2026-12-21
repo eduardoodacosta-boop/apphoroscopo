@@ -21,7 +21,6 @@ export type QuizAnswers = {
 
 const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
 const RELATIONSHIPS: Relationship[] = ["Solteiro(a)", "Num relacionamento", "É complicado", "Prefiro não dizer"];
-const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const FOCUS: Record<Topic, string> = {
   Amor: "a sua linha do coração e o monte de Vênus",
   Carreira: "a sua linha do destino e o monte de Júpiter",
@@ -70,9 +69,8 @@ export function Quiz({
   const TOTAL = steps.length;
   const [a, setA] = useState<QuizAnswers>(initial);
   const [i, setI] = useState(startAt);
-  const [day, setDay] = useState("");
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
+  // Data digitada: só números; as barras entram sozinhas (25/05/1984).
+  const [dateText, setDateText] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   // Ano mais recente da lista (13 anos atrás), calculado no navegador.
   const [maxYear, setMaxYear] = useState(2013);
@@ -98,8 +96,36 @@ export function Quiz({
     setTimeout(next, 260);
   };
 
-  const dateSign = day && month ? signFromDate(Number(month), Number(day)) : null;
-  const years = Array.from({ length: 90 }, (_, k) => maxYear - k);
+  const digits = dateText.replace(/\D/g, "");
+  const day = Number(digits.slice(0, 2));
+  const month = Number(digits.slice(2, 4));
+  const year = Number(digits.slice(4, 8));
+  const daysInMonth = month >= 1 && month <= 12 ? new Date(year >= 1000 ? year : 2000, month, 0).getDate() : 0;
+  const dayMonthOk = digits.length >= 4 && day >= 1 && day <= daysInMonth;
+  const yearOk = digits.length === 8 && year >= maxYear - 99 && year <= maxYear;
+  const dateSign = dayMonthOk ? signFromDate(month, day) : null;
+  const dateError =
+    digits.length >= 4 && !dayMonthOk
+      ? "Confira o dia e o mês."
+      : digits.length === 8 && !yearOk
+        ? `Confira o ano (entre ${maxYear - 99} e ${maxYear}).`
+        : null;
+  const onDateChange = (raw: string) => {
+    const d = raw.replace(/\D/g, "").slice(0, 8);
+    const typingForward = d.length > digits.length;
+    let out = d.slice(0, 2);
+    if (d.length > 2 || (typingForward && d.length === 2)) out += "/";
+    if (d.length > 2) out += d.slice(2, 4);
+    if (d.length > 4 || (typingForward && d.length === 4)) out += "/";
+    if (d.length > 4) out += d.slice(4);
+    setDateText(out);
+  };
+  const confirmDate = () => {
+    if (!dateSign || !yearOk) return;
+    setSign(dateSign);
+    setA({ ...a, sign: dateSign });
+    next();
+  };
 
   const H = (children: React.ReactNode) => (
     <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl leading-tight outline-none">
@@ -156,32 +182,25 @@ export function Quiz({
           <section>
             {H(first ? <>{first}, quando você nasceu?</> : <>Quando você nasceu?</>)}
             <p className="mt-2 text-muted">Para cruzar a sua mão com o seu signo. A data não sai do seu celular.</p>
-            <div className="mt-6 grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
-              <select aria-label="Dia" value={day} onChange={(e) => setDay(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
-                <option value="">Dia</option>
-                {Array.from({ length: 31 }, (_, k) => k + 1).map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-              <select aria-label="Mês" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
-                <option value="">Mês</option>
-                {MONTHS.map((m, k) => (
-                  <option key={m} value={k + 1}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-              <select aria-label="Ano" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-2xl border border-line bg-card px-3 py-4 text-lg">
-                <option value="">Ano</option>
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <input
+              aria-label="Data de nascimento"
+              inputMode="numeric"
+              autoComplete="bday"
+              placeholder="DD/MM/AAAA"
+              value={dateText}
+              onChange={(e) => onDateChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") confirmDate();
+              }}
+              autoFocus
+              maxLength={10}
+              className="mt-6 w-full rounded-2xl border border-line bg-card px-4 py-4 text-center font-serif text-3xl tracking-widest placeholder:text-muted/50"
+            />
+            {dateError && (
+              <p role="alert" className="mt-3 text-center text-sm text-gold">
+                {dateError}
+              </p>
+            )}
             {dateSign && (
               <div key={dateSign} className="fact-in mt-6 flex items-center gap-4 rounded-2xl border border-gold/50 bg-card p-5">
                 <span aria-hidden className="text-5xl leading-none text-gold">
@@ -196,12 +215,8 @@ export function Quiz({
             <button
               type="button"
               className={`${primaryBtn} mt-6`}
-              disabled={!dateSign || !year}
-              onClick={() => {
-                setSign(dateSign!);
-                setA({ ...a, sign: dateSign });
-                next();
-              }}
+              disabled={!dateSign || !yearOk}
+              onClick={confirmDate}
             >
               Continuar
             </button>
