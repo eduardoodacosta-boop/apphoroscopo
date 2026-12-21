@@ -92,6 +92,19 @@ const primaryBtn =
 const secondaryBtn =
   "inline-flex w-full items-center justify-center rounded-full border border-line px-6 py-4 text-lg font-semibold transition hover:border-muted disabled:cursor-not-allowed disabled:opacity-40";
 
+/** O sinal mais forte da mão: a primeira coisa que a pessoa lê na prévia. */
+function WowCard({ wow, hook }: { wow: { see: string; reveal: string } | null; hook: string }) {
+  if (!wow) return <p className="reveal-in mt-6 text-lg leading-relaxed">{hook}</p>;
+  return (
+    <section className="reveal-in mt-6 rounded-3xl border border-gold/60 bg-card p-5 sm:p-6" style={{ animationDelay: "3.6s" }}>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">O sinal mais forte da sua mão</p>
+      <p className="mt-3 text-[1.15rem] font-semibold leading-snug">{wow.see}</p>
+      <p className="mt-1 text-sm text-muted">✋ Confira agora na sua palma.</p>
+      <p className="mt-4 font-serif text-[1.35rem] leading-snug">{wow.reveal}</p>
+    </section>
+  );
+}
+
 /** Motivo principal da recusa da foto, para o painel. */
 function rejectionEvent(problem: string): MetricEvent {
   const p = problem.toLowerCase();
@@ -148,6 +161,7 @@ export function ReadingFlow() {
   }, []);
   const cameraInput = useRef<HTMLInputElement>(null);
   const fullBusy = useRef(false);
+  const [showAllLocked, setShowAllLocked] = useState(false);
   const galleryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -276,6 +290,7 @@ export function ReadingFlow() {
           preview: {
             title: reading.data.title,
             paragraphs: [
+              ...(reading.data.wow ? [`${reading.data.wow.see} ${reading.data.wow.reveal}`] : []),
               ...(reading.data.evidence ?? []).map((e) => `${e.see} ${e.means}`),
               reading.data.hook,
               reading.data.cliffhanger,
@@ -554,16 +569,27 @@ export function ReadingFlow() {
                   />
                 )}
 
-                <div className="reveal-in" style={{ animationDelay: "3.6s" }}>
-                  <PreviewProof facts={measureFacts(measures)} evidence={reading.data.evidence ?? []} />
-                </div>
+                <WowCard
+                  wow={
+                    reading.data.wow ??
+                    (reading.data.evidence?.[0]
+                      ? { see: reading.data.evidence[0].see, reveal: reading.data.evidence[0].means }
+                      : null)
+                  }
+                  hook={reading.data.hook}
+                />
 
-                <div className="reveal-in mt-8" style={{ animationDelay: "4.4s" }}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                    O que isso diz sobre você
-                  </p>
-                  <p className="mt-2 text-lg leading-relaxed">{reading.data.hook}</p>
-                </div>
+                <details className="reveal-in mt-4 rounded-2xl border border-line" style={{ animationDelay: "4.4s" }}>
+                  <summary className="cursor-pointer px-4 py-3 font-semibold">
+                    Ver tudo o que eu medi na sua mão
+                  </summary>
+                  <div className="px-1 pb-4">
+                    <PreviewProof facts={measureFacts(measures)} evidence={reading.data.evidence ?? []} />
+                    {reading.data.wow && (
+                      <p className="mt-5 px-4 text-lg leading-relaxed">{reading.data.hook}</p>
+                    )}
+                  </div>
+                </details>
 
                 {full.status !== "done" && reading.data.cliffhanger && (
                   <div
@@ -601,7 +627,7 @@ export function ReadingFlow() {
                       </span>
                       <span className="text-muted">{reading.data.title}</span>
                     </li>
-                    {reading.data.locked.map((t) => (
+                    {(full.status === "done" || showAllLocked ? reading.data.locked : reading.data.locked.slice(0, 3)).map((t) => (
                       <li key={t} className="flex gap-3">
                         <span aria-hidden className="mt-0.5">
                           {full.status === "done" ? "🔓" : "🔒"}
@@ -618,6 +644,15 @@ export function ReadingFlow() {
                       </li>
                     ))}
                   </ul>
+                  {full.status !== "done" && !showAllLocked && reading.data.locked.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllLocked(true)}
+                      className="mt-3 text-sm font-semibold text-gold underline"
+                    >
+                      + {reading.data.locked.length - 3} sinais bloqueados
+                    </button>
+                  )}
                   <p className="mt-5 text-muted">
                     A leitura completa abre todos os sinais e mais as quatro
                     linhas e o formato da sua mão.

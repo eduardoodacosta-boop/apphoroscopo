@@ -37,6 +37,8 @@ export type Preview = {
   isPalm: boolean;
   problem: string;
   title: string;
+  /** O sinal mais forte desta mão: um traço que a pessoa confere agora e o que ele revela. */
+  wow?: { see: string; reveal: string };
   /** O que se vê nas linhas, para a pessoa conferir na própria mão. */
   evidence?: Evidence[];
   /** A interpretação: junta as observações e conclui algo específico, 3 frases. */
@@ -110,11 +112,14 @@ ${RULES}
 
 Formato da resposta (JSON):
 - title: frase curta e sóbria sobre esta mão, até 8 palavras. Nada de clichê.
+- wow: O SINAL MAIS FORTE desta mão. É a primeira coisa que a pessoa lê e precisa fazê-la pensar "como sabe disso?". Escolha, entre os traços clássicos que quase todo mundo reconhece na própria palma, o mais marcante e nítido NESTA mão: a linha da cabeça começando colada ou separada da linha da vida; onde termina a linha do coração (embaixo do indicador, do médio ou entre os dois); cabeça e coração fundidas numa linha só (linha simiesca); linha do destino forte, fraca ou ausente; o anelar maior ou menor que o indicador (só se vier nas medidas).
+  - see: o traço, em uma frase que a pessoa confere agora olhando a própria palma, começando por "Sua…" ou "Na sua palma…". Até 16 palavras.
+  - reveal: 2 frases curtas (até 20 palavras cada) com o que a tradição diz desse traço, traduzido num comportamento concreto do dia a dia desta pessoa (como ela decide, ama, reage a uma crise), ligado ao tema escolhido quando fizer sentido. Pode começar com "Você provavelmente já percebeu que…". Nada de genérico, nada de previsão.
 - evidence: exatamente 3 observações das linhas desta mão, as mais nítidas na foto.
   - see: o que se vê, em uma frase que a pessoa confere na própria mão, começando por "Sua linha…" ou "Na sua palma…" e dizendo onde (ex.: "Sua linha do coração termina entre o indicador e o dedo médio."). Até 18 palavras.
   - term: o nome técnico na quiromancia, em até 6 palavras (ex.: "Linha do coração curva, em Júpiter").
   - means: o que a tradição diz desse traço, em 1 frase de até 22 palavras, específica.
-- hook: a interpretação, em 3 frases curtas. Junte duas observações (ou uma observação e uma medida) e conclua algo específico sobre a pessoa, ligado ao tema escolhido.
+- hook: a interpretação, em 2 frases curtas, sem repetir o wow. Junte duas observações (ou uma observação e uma medida) e conclua algo específico sobre a pessoa, ligado ao tema escolhido.
 - cliffhanger: UMA frase que começa a interpretação do próximo sinal, sobre o tema escolhido, citando um traço concreto, e para no meio, terminando em "…". Natural, sem exagero. Exemplo de forma: "No seu monte de Júpiter há uma pequena linha cruzando a base do indicador, e na carreira ela costuma indicar…".
 - signsTotal: número inteiro entre 6 e 8: quantos sinais a leitura completa cobre ao todo, contando o já revelado.
 - locked: exatamente signsTotal − 1 títulos dos sinais bloqueados. Cada um com até 12 palavras, específico desta mão e do tema, citando um traço concreto (linha, monte, dedo, cruzamento), em tom sóbrio, como "A curva da sua linha do coração e o próximo relacionamento". O primeiro deles deve ser a continuação do cliffhanger. Nada de medo, saúde ou promessas.
@@ -126,6 +131,12 @@ export const PREVIEW_SCHEMA = {
     isPalm: { type: "boolean", description: "true se a imagem mostra uma palma humana aberta e de frente" },
     problem: { type: "string", description: "Se isPalm for false: como tirar uma foto melhor. Senão, vazio." },
     title: { type: "string" },
+    wow: {
+      type: "object",
+      properties: { see: { type: "string" }, reveal: { type: "string" } },
+      required: ["see", "reveal"],
+      additionalProperties: false,
+    },
     evidence: {
       type: "array",
       items: {
@@ -141,7 +152,7 @@ export const PREVIEW_SCHEMA = {
     locked: { type: "array", items: { type: "string" } },
     profile: { type: "string" },
   },
-  required: ["isPalm", "problem", "title", "evidence", "hook", "cliffhanger", "signsTotal", "locked", "profile"],
+  required: ["isPalm", "problem", "title", "wow", "evidence", "hook", "cliffhanger", "signsTotal", "locked", "profile"],
   additionalProperties: false,
 } as const;
 
@@ -170,6 +181,11 @@ export function toPreview(raw: unknown): Preview | null {
     isPalm: r.isPalm === true,
     problem: str(r.problem),
     title: str(r.title),
+    wow: (() => {
+      const w = (r.wow ?? {}) as Record<string, unknown>;
+      const see = str(w.see), reveal = str(w.reveal);
+      return see && reveal ? { see, reveal } : undefined;
+    })(),
     evidence: (Array.isArray(r.evidence) ? r.evidence : [])
       .map((e) => {
         const o = (e ?? {}) as Record<string, unknown>;
