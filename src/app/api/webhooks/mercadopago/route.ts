@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email";
 import { storeEnabled } from "@/lib/store";
 import { getOrder, validWebhookSignature } from "@/lib/mercadopago";
 import { paidEmail } from "@/lib/reading-email";
+import { savePayer } from "@/lib/saved-reading";
 
 export const maxDuration = 120;
 
@@ -45,11 +46,13 @@ export async function POST(request: Request) {
     const combo = await getOrder(dataId, c ? comboPrice(c) : COMBO_PRICE);
     if (combo.state === "pago" && storeEnabled()) {
       await markPaid(id, dataId, combo.email);
+      if (combo.email) await savePayer({ email: combo.email, orderId: dataId, source: "combinacao" }).catch(() => undefined);
       after(() => ensureComboFull(id));
     }
     return Response.json({ ok: true });
   }
   if (order.state === "pago" && order.email) {
+    await savePayer({ email: order.email, orderId: dataId, source: "leitura" }).catch(() => undefined);
     const mail = paidEmail(dataId);
     await sendEmail({ to: order.email, ...mail, idempotencyKey: `pago-${dataId}` });
   }

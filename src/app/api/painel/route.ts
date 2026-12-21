@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 // Tamanho da base de e-mails: só contagens, nenhum endereço sai daqui.
 async function emailList() {
   const r = redis();
-  const [emails, clientes] = await Promise.all([r.smembers("leads"), r.scard("clientes")]);
+  const [emails, clientes, pagantes] = await Promise.all([r.smembers("leads"), r.scard("clientes"), r.scard("pagantes")]);
   const porOrigem: Record<string, number> = {};
   let ultimos7 = 0;
   const desde = Date.now() - 7 * 86400_000;
@@ -28,5 +28,5 @@ async function emailList() {
       if (Date.parse(l.consentAt) >= desde) ultimos7++;
     }
   }
-  return { total: emails.length, ultimos7, porOrigem, clientes };
+  return { total: emails.length, ultimos7, porOrigem, clientes, pagantes };
 }

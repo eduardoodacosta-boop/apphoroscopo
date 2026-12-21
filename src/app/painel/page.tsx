@@ -46,7 +46,7 @@ const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` :
 export default function Painel() {
   const [code, setCode] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [lista, setLista] = useState<{ total: number; ultimos7: number; porOrigem: Record<string, number>; clientes: number } | null>(null);
+  const [lista, setLista] = useState<{ total: number; ultimos7: number; porOrigem: Record<string, number>; clientes: number; pagantes?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [testOn, setTestOn] = useState(false);
@@ -210,13 +210,13 @@ export default function Painel() {
             <>
               <h2 className="mt-10 font-serif text-2xl">Base de e-mails</h2>
               <p className="mt-1 text-sm text-muted">
-                Lista de novidades: só quem marcou a caixinha (pode receber tarô e horóscopo). Pediram o PDF: quem recebeu a leitura por e-mail; sem a caixinha, só pode receber e-mail da própria compra.
+                Lista de novidades: só quem marcou a caixinha (pode receber tarô e horóscopo). Pagaram: Pix confirmado (contando a partir de 21/12); sem a caixinha, só pode receber e-mail da própria compra.
               </p>
               <section className="mt-3 grid grid-cols-3 gap-3">
                 {[
                   ["Lista de novidades", lista.total],
                   ["Novos em 7 dias", lista.ultimos7],
-                  ["Pediram o PDF", lista.clientes],
+                  ["Pagaram (desde 21/12)", lista.pagantes ?? 0],
                 ].map(([label, n]) => (
                   <div key={label} className="rounded-2xl border border-line bg-card p-4">
                     <p className="text-sm text-muted">{label}</p>

@@ -26,18 +26,34 @@ export async function loadReading(orderId: string): Promise<SavedReading | null>
 }
 
 /** Quem comprou e pediu a leitura por e-mail. Não é lista de novidades: essa só com a caixinha marcada. */
-export async function saveCustomer(c: { email: string; name: string; orderId: string; source: string }) {
+export async function saveCustomer(c: { email: string; name?: string; orderId: string; source: string }) {
   if (!storeEnabled()) return;
   const k = `cliente:${c.email}`;
   const old = await redis().get<Record<string, unknown>>(k);
   await redis().set(k, {
     ...old,
     email: c.email,
-    name: c.name,
+    name: c.name ?? old?.name,
     lastOrderId: c.orderId,
     source: (old?.source as string) ?? c.source,
     marketingConsent: false,
     updatedAt: new Date().toISOString(),
   });
   await redis().sadd("clientes", c.email);
+}
+
+/** Quem teve um Pix confirmado (só para e-mails da compra; oferta só com a caixinha marcada). */
+export async function savePayer(p: { email: string; orderId: string; source: string }) {
+  if (!storeEnabled()) return;
+  const k = `pagante:${p.email}`;
+  const old = await redis().get<{ orders?: string[]; firstAt?: string }>(k);
+  const orders = Array.from(new Set([...(old?.orders ?? []), p.orderId]));
+  await redis().set(k, {
+    email: p.email,
+    orders,
+    source: p.source,
+    firstAt: old?.firstAt ?? new Date().toISOString(),
+    lastAt: new Date().toISOString(),
+  });
+  await redis().sadd("pagantes", p.email);
 }
