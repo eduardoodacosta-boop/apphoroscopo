@@ -47,6 +47,7 @@ export async function askClaudeJson(opts: {
       json = text && text.type === "text" ? JSON.parse(text.text) : null;
     } catch {
       json = null;
+      console.error(opts.label, "JSON inválido", { stop: msg.stop_reason, outTok: msg.usage.output_tokens });
     }
     console.log(opts.label, { inTok: msg.usage.input_tokens, outTok: msg.usage.output_tokens, stop: msg.stop_reason });
     return { ok: true, json, inTok: msg.usage.input_tokens, outTok: msg.usage.output_tokens };

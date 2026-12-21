@@ -1,7 +1,7 @@
 import { askClaudeJson } from "@/lib/claude";
 import { PREVIEW_SCHEMA, SYSTEM_PROMPT, parseInput, toPreview, userText } from "@/lib/reading";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 // Prévia grátis. A foto só passa por aqui na memória: não é gravada em disco, banco ou log.
 export async function POST(request: Request) {
@@ -19,21 +19,27 @@ export async function POST(request: Request) {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
   const input = parsed.value;
 
-  const r = await askClaudeJson({
-    system: SYSTEM_PROMPT,
-    schema: PREVIEW_SCHEMA,
-    photoDataUrl: input.photo,
-    text: userText(input),
-    maxTokens: 2500,
-    label: "previa",
-  });
-  if (!r.ok) {
-    return Response.json(
-      { error: "Não consegui fazer a leitura agora. Tente de novo em instantes.", code: r.code },
-      { status: 502 },
-    );
+  // Uma segunda tentativa automática se a resposta vier incompleta (a pessoa não precisa tocar em nada).
+  let lastCode: string | number = "unknown";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const r = await askClaudeJson({
+      system: SYSTEM_PROMPT,
+      schema: PREVIEW_SCHEMA,
+      photoDataUrl: input.photo,
+      text: userText(input),
+      maxTokens: 4500,
+      label: attempt === 1 ? "previa" : "previa-2",
+    });
+    if (!r.ok) {
+      lastCode = r.code;
+      continue;
+    }
+    const preview = toPreview(r.json);
+    if (preview) return Response.json(preview);
+    console.error("previa incompleta", { attempt, outTok: r.outTok, temJson: r.json !== null });
   }
-  const preview = toPreview(r.json);
-  if (!preview) return Response.json({ error: "A leitura não saiu como devia. Tente de novo." }, { status: 502 });
-  return Response.json(preview);
+  return Response.json(
+    { error: "Não consegui fazer a leitura agora. Tente de novo em instantes.", code: lastCode },
+    { status: 502 },
+  );
 }
