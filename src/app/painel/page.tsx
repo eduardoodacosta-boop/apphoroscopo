@@ -51,6 +51,25 @@ export default function Painel() {
   const [loading, setLoading] = useState(false);
   const [testOn, setTestOn] = useState(false);
 
+  async function downloadEmails() {
+    const res = await fetch("/api/painel/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      setError("Não consegui baixar a lista.");
+      return;
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "um-sinal-emails.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
   async function load(c: string, enableTest = true) {
     setLoading(true);
     setError(null);
@@ -205,6 +224,13 @@ export default function Painel() {
                   </div>
                 ))}
               </section>
+              <button
+                type="button"
+                onClick={downloadEmails}
+                className="mt-3 w-full rounded-2xl border border-gold/60 bg-card px-4 py-3 font-medium text-gold"
+              >
+                ⬇️ Baixar a lista (planilha CSV)
+              </button>
               {Object.keys(lista.porOrigem).length > 0 && (
                 <p className="mt-2 text-sm text-muted">
                   De onde vieram:{" "}
