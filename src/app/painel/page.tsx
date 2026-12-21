@@ -46,6 +46,7 @@ const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` :
 export default function Painel() {
   const [code, setCode] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [lista, setLista] = useState<{ total: number; ultimos7: number; porOrigem: Record<string, number>; clientes: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [testOn, setTestOn] = useState(false);
@@ -66,6 +67,7 @@ export default function Painel() {
         return;
       }
       setRows(data.rows as Row[]);
+      setLista(data.lista ?? null);
       try {
         localStorage.setItem(KEY, c);
       } catch {
@@ -184,6 +186,36 @@ export default function Painel() {
               </div>
             ))}
           </section>
+
+          {lista && (
+            <>
+              <h2 className="mt-10 font-serif text-2xl">Base de e-mails</h2>
+              <p className="mt-1 text-sm text-muted">
+                Lista de novidades: só quem marcou a caixinha (pode receber tarô e horóscopo). Clientes: quem pagou; sem a caixinha, só recebe e-mail da própria compra.
+              </p>
+              <section className="mt-3 grid grid-cols-3 gap-3">
+                {[
+                  ["Lista de novidades", lista.total],
+                  ["Novos em 7 dias", lista.ultimos7],
+                  ["Clientes (pagaram)", lista.clientes],
+                ].map(([label, n]) => (
+                  <div key={label} className="rounded-2xl border border-line bg-card p-4">
+                    <p className="text-sm text-muted">{label}</p>
+                    <p className="mt-1 font-serif text-2xl">{n}</p>
+                  </div>
+                ))}
+              </section>
+              {Object.keys(lista.porOrigem).length > 0 && (
+                <p className="mt-2 text-sm text-muted">
+                  De onde vieram:{" "}
+                  {Object.entries(lista.porOrigem)
+                    .sort((x, y) => y[1] - x[1])
+                    .map(([k, v]) => `${k} ${v}`)
+                    .join(" · ")}
+                </p>
+              )}
+            </>
+          )}
 
           <h2 className="mt-10 font-serif text-2xl">Do questionário até a foto</h2>
           <p className="mt-1 text-sm text-muted">Quantas pessoas viram cada tela. Ordem nova desde 17/12 (nome por último); antes disso a ordem era nome, nascimento, mão, coração, tema, momento.</p>
