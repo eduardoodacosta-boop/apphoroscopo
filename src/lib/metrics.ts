@@ -27,6 +27,17 @@ export const EVENTS = [
   "tela_foto", // chegou na tela da foto
   "foto_enviada", // escolheu ou tirou uma foto
   "foto_recusada", // a foto não passou na conferência
+  // Motivo principal da recusa
+  "recusa_escura",
+  "recusa_clara",
+  "recusa_tremida",
+  "recusa_sem_mao",
+  "recusa_duas_maos",
+  "recusa_cortada",
+  "recusa_longe",
+  "recusa_dedos",
+  "recusa_outra",
+  "exemplo", // abriu o exemplo de leitura completa antes do Pix
 ] as const;
 
 export type MetricEvent = (typeof EVENTS)[number];

@@ -214,6 +214,28 @@ export default function Painel() {
             </table>
           </div>
 
+          <h2 className="mt-10 font-serif text-2xl">Por que a foto foi recusada</h2>
+          <p className="mt-1 text-sm text-muted">Motivo principal de cada recusa (medido desde 21/12).</p>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+            {[
+              ["recusa_sem_mao", "Não achou a mão"],
+              ["recusa_dedos", "Dedos dobrados"],
+              ["recusa_cortada", "Mão cortada"],
+              ["recusa_longe", "Mão longe"],
+              ["recusa_escura", "Foto escura"],
+              ["recusa_clara", "Foto clara demais"],
+              ["recusa_tremida", "Foto tremida"],
+              ["recusa_duas_maos", "Duas mãos"],
+              ["recusa_outra", "Outro motivo"],
+              ["exemplo", "Abriram o exemplo (antes do Pix)"],
+            ].map(([k, label]) => (
+              <div key={k} className="rounded-xl border border-line bg-card px-3 py-2">
+                <span className="text-muted">{label}</span>
+                <span className="float-right font-semibold">{total(k)}</span>
+              </div>
+            ))}
+          </div>
+
           <h2 className="mt-10 font-serif text-2xl">Por origem</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">

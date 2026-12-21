@@ -14,6 +14,7 @@ import { MappedPalm } from "./MappedPalm";
 import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
 import { BonusQuestion } from "./BonusQuestion";
+import { TrustBlock } from "./TrustBlock";
 import { ComboInvite } from "./ComboInvite";
 import { INDIVIDUAL_STEPS, Quiz, type QuizAnswers } from "./Quiz";
 import { START_NAME_KEY } from "@/components/StartForm";
@@ -90,6 +91,20 @@ const primaryBtn =
   "inline-flex w-full items-center justify-center rounded-full bg-henna px-6 py-4 text-lg font-semibold text-henna-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 const secondaryBtn =
   "inline-flex w-full items-center justify-center rounded-full border border-line px-6 py-4 text-lg font-semibold transition hover:border-muted disabled:cursor-not-allowed disabled:opacity-40";
+
+/** Motivo principal da recusa da foto, para o painel. */
+function rejectionEvent(problem: string): MetricEvent {
+  const p = problem.toLowerCase();
+  if (p.includes("escura")) return "recusa_escura";
+  if (p.includes("clara")) return "recusa_clara";
+  if (p.includes("tremida") || p.includes("desfocada")) return "recusa_tremida";
+  if (p.includes("não encontrei")) return "recusa_sem_mao";
+  if (p.includes("mais de uma")) return "recusa_duas_maos";
+  if (p.includes("fora da foto")) return "recusa_cortada";
+  if (p.includes("longe")) return "recusa_longe";
+  if (p.includes("dedos")) return "recusa_dedos";
+  return "recusa_outra";
+}
 
 export function ReadingFlow() {
   const [step, setStep] = useState<Step>("sobre");
@@ -187,7 +202,10 @@ export function ReadingFlow() {
     const r = await checkPalmPhoto(file);
     setResult(r);
     setStep("resultado");
-    if (!r.ok) track("foto_recusada");
+    if (!r.ok) {
+      track("foto_recusada");
+      track(rejectionEvent(r.problems[0] ?? ""));
+    }
     if (r.ok && r.dataUrl) {
       save({
         name: answers.name.trim(),
@@ -611,6 +629,7 @@ export function ReadingFlow() {
                       e é opcional: você só paga se quiser continuar.
                     </p>
                   )}
+                  {full.status === "locked" && <TrustBlock />}
                   {full.status !== "done" && (
                     <>
                       {full.status === "locked" && testCode && (

@@ -38,9 +38,9 @@ export default function Termos() {
           A leitura completa custa R$ 9,90 e a combinação de mãos completa custa R$ 14,90 (preços de lançamento) (paga por uma das duas pessoas e liberada para as duas no mesmo link), sempre em pagamento único por Pix. Não há assinatura nem cobrança recorrente.
         </li>
         <li>
-          A leitura completa é entregue na tela logo após a confirmação do pagamento. Guarde o texto (o botão
-          &ldquo;Copiar a leitura&rdquo; ajuda): por privacidade, não guardamos sua foto nem a leitura depois da
-          entrega.
+          A leitura completa é entregue na tela logo após a confirmação do pagamento, e você pode recebê-la em PDF
+          por e-mail. Por privacidade, não guardamos a sua foto; o texto da leitura fica guardado por 30 dias, só
+          para gerar o PDF.
         </li>
         <li>
           Se a página fechar durante o pagamento, a leitura pode ser retomada no mesmo aparelho por até 24 horas. Em
