@@ -1,16 +1,10 @@
 import type { Lead } from "@/lib/leads";
 import { redis, storeEnabled } from "@/lib/store";
 import { validTestCode } from "@/lib/test-mode";
+import { buildXlsx } from "@/lib/xlsx";
 
-// Exporta a base de e-mails em CSV, só para o dono (código TESTE_CODIGO).
+// Exporta a base de e-mails em planilha Excel (.xlsx), só para o dono (código TESTE_CODIGO).
 type Cliente = { email: string; name?: string; source?: string; updatedAt?: string };
-
-const cell = (v: unknown) => {
-  const s = v == null ? "" : String(v);
-  // Evita fórmula ao abrir no Excel/Sheets e escapa aspas.
-  const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
-  return `"${safe.replace(/"/g, '""')}"`;
-};
 
 async function getMany<T>(keys: string[]) {
   const out: (T | null)[] = [];
@@ -43,18 +37,23 @@ export async function POST(request: Request) {
     byEmail.set(c.email, old ? { ...old, nome: old.nome ?? c.name, cliente: true } : { nome: c.name, origem: c.source, ofertas: false, cliente: true, data: c.updatedAt });
   }
 
-  const lines = [["email", "nome", "pode_receber_ofertas", "pagou", "signo", "origem", "data"].join(",")];
-  for (const [email, r] of [...byEmail].sort((a, b) => (b[1].data ?? "").localeCompare(a[1].data ?? ""))) {
-    lines.push(
-      [email, r.nome, r.ofertas ? "sim" : "não (só e-mail da compra)", r.cliente ? "sim" : "não", r.signo, r.origem, r.data?.slice(0, 10)]
-        .map(cell)
-        .join(","),
-    );
-  }
-  return new Response("\uFEFF" + lines.join("\n"), {
+  const header = ["E-mail", "Nome", "Pode receber ofertas?", "Pediu o PDF por e-mail?", "Signo", "Origem", "Data"];
+  const rows = [...byEmail]
+    .sort((a, b) => (b[1].data ?? "").localeCompare(a[1].data ?? ""))
+    .map(([email, r]) => [
+      email,
+      r.nome ?? "",
+      r.ofertas ? "Sim" : "Não (só e-mail da compra)",
+      r.cliente ? "Sim" : "Não",
+      r.signo ?? "",
+      r.origem ?? "",
+      r.data ? r.data.slice(0, 10).split("-").reverse().join("/") : "",
+    ]);
+  const file = buildXlsx("E-mails", header, rows, [34, 18, 26, 22, 13, 15, 12]);
+  return new Response(file as BodyInit, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="um-sinal-emails.csv"`,
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="um-sinal-emails.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

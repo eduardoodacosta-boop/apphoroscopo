@@ -65,7 +65,7 @@ export default function Painel() {
     const url = URL.createObjectURL(await res.blob());
     const link = document.createElement("a");
     link.href = url;
-    link.download = "um-sinal-emails.csv";
+    link.download = "um-sinal-emails.xlsx";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
@@ -210,13 +210,13 @@ export default function Painel() {
             <>
               <h2 className="mt-10 font-serif text-2xl">Base de e-mails</h2>
               <p className="mt-1 text-sm text-muted">
-                Lista de novidades: só quem marcou a caixinha (pode receber tarô e horóscopo). Clientes: quem pagou; sem a caixinha, só recebe e-mail da própria compra.
+                Lista de novidades: só quem marcou a caixinha (pode receber tarô e horóscopo). Pediram o PDF: quem recebeu a leitura por e-mail; sem a caixinha, só pode receber e-mail da própria compra.
               </p>
               <section className="mt-3 grid grid-cols-3 gap-3">
                 {[
                   ["Lista de novidades", lista.total],
                   ["Novos em 7 dias", lista.ultimos7],
-                  ["Clientes (pagaram)", lista.clientes],
+                  ["Pediram o PDF", lista.clientes],
                 ].map(([label, n]) => (
                   <div key={label} className="rounded-2xl border border-line bg-card p-4">
                     <p className="text-sm text-muted">{label}</p>
@@ -229,7 +229,7 @@ export default function Painel() {
                 onClick={downloadEmails}
                 className="mt-3 w-full rounded-2xl border border-gold/60 bg-card px-4 py-3 font-medium text-gold"
               >
-                ⬇️ Baixar a lista (planilha CSV)
+                ⬇️ Baixar a lista (planilha Excel)
               </button>
               {Object.keys(lista.porOrigem).length > 0 && (
                 <p className="mt-2 text-sm text-muted">
