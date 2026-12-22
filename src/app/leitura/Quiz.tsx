@@ -20,6 +20,7 @@ export type QuizAnswers = {
 };
 
 const TOPICS: Topic[] = ["Amor", "Carreira", "Autoconhecimento", "Família"];
+const TOPIC_ICON: Record<Topic, string> = { Amor: "💗", Carreira: "💼", Autoconhecimento: "🔮", Família: "🏡" };
 const RELATIONSHIPS: Relationship[] = ["Solteiro(a)", "Num relacionamento", "É complicado", "Prefiro não dizer"];
 const FOCUS: Record<Topic, string> = {
   Amor: "a sua linha do coração e o monte de Vênus",
@@ -36,7 +37,7 @@ const MOMENT_PHRASE: Record<(typeof MOMENTS)[number], string> = {
 export type QuizStep = "name" | "birth" | "hand" | "heart" | "topic" | "moment";
 const ALL_STEPS: QuizStep[] = ["name", "birth", "hand", "heart", "topic", "moment"];
 /** Leitura individual: primeiro as perguntas de um toque, o nome por último (16/12: 96% saíam na tela do nome). */
-export const INDIVIDUAL_STEPS: QuizStep[] = ["hand", "topic", "heart", "moment", "birth", "name"];
+export const INDIVIDUAL_STEPS: QuizStep[] = ["topic", "hand", "heart", "moment", "birth", "name"];
 
 const optionCls = (on: boolean) =>
   `w-full rounded-2xl border px-5 py-4 text-left text-lg transition ${
@@ -253,10 +254,14 @@ export function Quiz({
 
         {steps[i] === "topic" && (
           <section>
-            {H(<>O que você mais quer entender agora?</>)}
+            {H(i === 0 ? <>O que você quer que a sua mão te responda?</> : <>O que você mais quer entender agora?</>)}
+            {i === 0 && <p className="mt-2 text-muted">Escolha um tema. A leitura da sua palma vai focar nele.</p>}
             <div className="mt-6 grid gap-3">
               {TOPICS.map((t) => (
                 <button key={t} type="button" className={optionCls(a.topic === t)} onClick={() => choose("topic", t)}>
+                  <span aria-hidden className="mr-2">
+                    {TOPIC_ICON[t]}
+                  </span>
                   {t}
                 </button>
               ))}

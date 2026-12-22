@@ -18,6 +18,7 @@ const STEPS: { key: string; label: string }[] = [
   { key: "completa", label: "Leram tudo" },
 ];
 const EXTRA: { key: string; label: string }[] = [
+  { key: "previa_email", label: "Prévia por e-mail" },
   { key: "pdf", label: "PDF por e-mail" },
   { key: "baixou", label: "Baixaram PDF" },
   { key: "indicar", label: "Indicaram" },
@@ -27,8 +28,8 @@ const EXTRA: { key: string; label: string }[] = [
 ];
 const PATH: { key: string; label: string }[] = [
   { key: "inicio", label: "Abriram o questionário" },
-  { key: "q_hand", label: "1. Mão" },
-  { key: "q_topic", label: "2. Tema" },
+  { key: "q_topic", label: "1. Tema" },
+  { key: "q_hand", label: "2. Mão" },
   { key: "q_heart", label: "3. Coração" },
   { key: "q_moment", label: "4. Momento" },
   { key: "q_birth", label: "5. Nascimento" },
@@ -244,7 +245,7 @@ export default function Painel() {
           )}
 
           <h2 className="mt-10 font-serif text-2xl">Do questionário até a foto</h2>
-          <p className="mt-1 text-sm text-muted">Quantas pessoas viram cada tela. Ordem nova desde 17/12 (nome por último); antes disso a ordem era nome, nascimento, mão, coração, tema, momento.</p>
+          <p className="mt-1 text-sm text-muted">Quantas pessoas viram cada tela. Desde 22/12 começa pelo tema; de 17 a 21/12 começava pela mão (passavam 21%).</p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[22rem] text-left text-sm">
               <thead>

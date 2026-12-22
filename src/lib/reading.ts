@@ -51,6 +51,8 @@ export type Preview = {
   locked: string[];
   /** Descrição objetiva da mão, para combinar com a de outra pessoa sem guardar a foto. */
   profile?: string;
+  /** Id da prévia guardada (texto, 7 dias) para mandar por e-mail. */
+  previewId?: string;
 };
 
 export const MAX_PHOTO_CHARS = 3_000_000;

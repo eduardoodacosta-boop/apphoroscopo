@@ -1,4 +1,5 @@
 import { askClaudeJson } from "@/lib/claude";
+import { fromPreview, savePreview } from "@/lib/preview-email";
 import { PREVIEW_SCHEMA, SYSTEM_PROMPT, parseInput, toPreview, userText } from "@/lib/reading";
 
 export const maxDuration = 120;
@@ -35,7 +36,12 @@ export async function POST(request: Request) {
       continue;
     }
     const preview = toPreview(r.json);
-    if (preview) return Response.json(preview);
+    if (preview) {
+      const previewId = preview.isPalm
+        ? await savePreview(fromPreview(input.name, input.topic, preview)).catch(() => null)
+        : null;
+      return Response.json({ ...preview, previewId: previewId ?? undefined });
+    }
     console.error("previa incompleta", { attempt, outTok: r.outTok, temJson: r.json !== null });
   }
   return Response.json(

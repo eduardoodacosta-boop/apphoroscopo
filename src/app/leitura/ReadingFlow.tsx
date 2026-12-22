@@ -15,6 +15,7 @@ import { PixCheckout, type PixOrder } from "./PixCheckout";
 import { loadPending, storePending } from "@/lib/pending-order";
 import { BonusQuestion } from "./BonusQuestion";
 import { TrustBlock } from "./TrustBlock";
+import { PreviewEmail } from "./PreviewEmail";
 import { ComboInvite } from "./ComboInvite";
 import { INDIVIDUAL_STEPS, Quiz, type QuizAnswers } from "./Quiz";
 import { START_NAME_KEY } from "@/components/StartForm";
@@ -348,17 +349,17 @@ export function ReadingFlow() {
           steps={answers.name.trim() ? INDIVIDUAL_STEPS.filter((s) => s !== "name") : INDIVIDUAL_STEPS}
           startAt={0}
           hero={
-            <div className="mb-6 overflow-hidden rounded-3xl border border-line bg-card">
+            <div className="mb-5 flex items-center gap-3 rounded-2xl border border-line bg-card p-2 pr-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/demo/palma-linhas.jpg"
-                alt="Palma de mão com as linhas do coração, da cabeça, da vida e do destino desenhadas em dourado"
+                alt="Palma de mão com as linhas do coração, da cabeça e da vida desenhadas em dourado"
                 width={720}
                 height={560}
-                className="block h-44 w-full object-cover sm:h-56"
+                className="block h-16 w-16 flex-none rounded-xl object-cover"
               />
-              <p className="px-4 py-3 text-center text-sm text-muted">
-                Prévia grátis · 1 minuto · sem cadastro
+              <p className="text-sm leading-snug text-muted">
+                <span className="font-medium text-ink">A sua mão, lida por foto.</span> Prévia grátis em 1 minuto, sem cadastro.
               </p>
             </div>
           }
@@ -699,6 +700,9 @@ export function ReadingFlow() {
                           }}
                           onPaid={(orderId) => void requestFull({ orderId })}
                         />
+                      )}
+                      {full.status === "locked" && !pendingOrder && reading.data.previewId && (
+                        <PreviewEmail previewId={reading.data.previewId} name={answers.name.trim()} />
                       )}
                       {full.status === "error" && pendingOrder && (
                         <button

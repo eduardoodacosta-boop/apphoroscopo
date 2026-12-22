@@ -38,6 +38,7 @@ export const EVENTS = [
   "recusa_dedos",
   "recusa_outra",
   "exemplo", // abriu o exemplo de leitura completa antes do Pix
+  "previa_email", // pediu a prévia grátis por e-mail
 ] as const;
 
 export type MetricEvent = (typeof EVENTS)[number];

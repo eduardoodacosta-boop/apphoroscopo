@@ -51,6 +51,16 @@ export default function Privacidade() {
           link da combinação consegue vê-la. Depois de 30 dias, tudo é apagado automaticamente.
         </li>
         <li>
+          <strong>Prévia grátis:</strong> guardamos por 7 dias o texto da prévia e o primeiro nome (nunca a foto), para
+          você poder recebê-la por e-mail. Se você pedir, usamos o e-mail só para mandar a prévia, uma vez; ele não entra
+          na lista de novidades, a não ser que você marque a caixa específica. Depois de 7 dias, o texto é apagado
+          automaticamente.
+        </li>
+        <li>
+          <strong>Pagamento:</strong> quando um Pix é confirmado, guardamos o e-mail informado no pagamento e o número do
+          pedido, só para entrega, atendimento e a garantia de 7 dias.
+        </li>
+        <li>
           <strong>Leitura completa:</strong> guardamos por 30 dias o texto da sua leitura paga (nunca a foto), para
           montar o PDF e reenviar por e-mail quando você pedir. Se você pedir o PDF por e-mail, guardamos esse e-mail e o
           primeiro nome como cliente, só para entregas e atendimento; ele só entra na lista de novidades se você marcar a
@@ -89,8 +99,8 @@ export default function Privacidade() {
           <strong>Resend</strong> (Estados Unidos): envia os e-mails de confirmação, a cópia da leitura e o PDF.
         </li>
         <li>
-          <strong>Upstash</strong> (servidores em São Paulo): guarda por 30 dias os dados da combinação de mãos e o texto
-          das leituras completas, e guarda a lista de e-mails.
+          <strong>Upstash</strong> (servidores em São Paulo): guarda por 7 dias o texto das prévias, por 30 dias os dados
+          da combinação de mãos e o texto das leituras completas, e guarda a lista de e-mails e os e-mails de quem pagou.
         </li>
       </Ul>
       <p>
