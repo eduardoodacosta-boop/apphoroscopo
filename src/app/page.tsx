@@ -26,7 +26,7 @@ const EXAMPLE = [
 ];
 
 const STEPS = [
-  { t: "Conte um pouco de você", d: "Seis perguntas de um toque: nome, signo, momento de vida. Leva 40 segundos." },
+  { t: "Conte um pouco de você", d: "Seis perguntas rápidas: o tema, a sua mão, o seu momento. Leva 40 segundos." },
   { t: "Fotografe a palma", d: "A sua mão aparece na tela e as linhas são traçadas em luz, uma a uma." },
   { t: "Leia a prévia grátis", d: "Medidas e linhas que você confere na própria palma, e o que a quiromancia diz delas. Se quiser tudo, a leitura completa custa R$ 9,90." },
 ];

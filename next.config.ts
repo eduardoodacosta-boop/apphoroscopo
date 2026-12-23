@@ -12,11 +12,11 @@ const nextConfig: NextConfig = {
   // Endereços curtos para a bio e os stories (marcam a origem no painel).
   async redirects() {
     return [
-      { source: "/ig", destination: "/?utm_source=instagram&utm_medium=bio", permanent: false },
-      { source: "/story", destination: "/?utm_source=instagram&utm_medium=story", permanent: false },
+      { source: "/ig", destination: "/leitura?utm_source=instagram&utm_medium=bio", permanent: false },
+      { source: "/story", destination: "/leitura?utm_source=instagram&utm_medium=story", permanent: false },
       { source: "/anuncio", destination: "/leitura?utm_source=meta&utm_medium=anuncio", permanent: false },
-      { source: "/tiktok", destination: "/?utm_source=tiktok&utm_medium=bio", permanent: false },
-      { source: "/youtube", destination: "/?utm_source=youtube&utm_medium=bio", permanent: false },
+      { source: "/tiktok", destination: "/leitura?utm_source=tiktok&utm_medium=bio", permanent: false },
+      { source: "/youtube", destination: "/leitura?utm_source=youtube&utm_medium=bio", permanent: false },
     ];
   },
   partialPrefetching: true,
